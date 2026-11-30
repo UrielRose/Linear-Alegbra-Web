@@ -1,0 +1,14 @@
+/* Determinant page (DESIGN §3.2). Feature-only classes; tokens only. */
+
+.det-cofactor-note {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--color-border-strong);
+}
+
+.det-trim-note:empty {
+  display: none;
+}
+.det-trim-note {
+  margin-top: var(--space-2);
+}
