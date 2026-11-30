@@ -1,0 +1,37 @@
+/* Matrix multiplication (DESIGN §3.1). Feature-only styles; tokens only. */
+
+/* < 768px: stack A, B, C vertically (DESIGN §3.1 "A · B = C stacked"). The textbook
+   ("falk") layout from step-viewer.css takes over from the md breakpoint. */
+@media (max-width: 767px) {
+  .stage--falk {
+    grid-template-areas:
+      'a'
+      'b'
+      'c';
+    grid-template-columns: minmax(0, auto);
+    justify-items: center;
+    row-gap: var(--space-4);
+  }
+}
+
+/* Textbook layout: B sits above C and A to its left, so row i of A and column j of B
+   meet at c_ij. Align the items so the rows/columns line up. */
+@media (min-width: 768px) {
+  .stage--falk {
+    align-items: end;
+    justify-items: start;
+    column-gap: var(--space-4);
+    row-gap: var(--space-3);
+  }
+  .stage--falk > [data-matrix-key='A'] {
+    justify-self: end;
+    align-self: start;
+  }
+  .stage--falk > [data-matrix-key='C'] {
+    align-self: start;
+  }
+}
+
+.mul-try-ba {
+  margin-bottom: var(--space-3);
+}
