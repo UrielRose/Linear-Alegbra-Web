@@ -1,0 +1,254 @@
+/* ==== tokens.css ====
+   Single source of design tokens (DESIGN.md §4). Components reference tokens only.
+   Copied verbatim from DESIGN.md; the dark block is duplicated into the media query. */
+
+:root {
+  color-scheme: light;
+
+  /* --- Neutrals (light) --- */
+  --color-bg:            #F7F7F4;  /* page */
+  --color-surface:       #FFFFFF;  /* cards, panels */
+  --color-sunken:        #F0F0EB;  /* inset areas, placeholders, so-far box */
+  --color-border:        #D5D7DC;  /* decorative dividers only (not for inputs) */
+  --color-border-strong: #868D9A;  /* input borders, ticks: 3.3:1 on surface */
+  --color-grid:          #E6E7EA;  /* diagram grid */
+  --color-axis:          #646B78;
+  --text:                #1B1F27;  /* 16.5:1 */
+  --text-muted:          #4A5161;  /* 7.9:1 */
+  --text-faint:          #646B78;  /* 5.0:1 on bg */
+  --color-accent:        #2952CC;  /* links, primary buttons, current tick: 6.6:1 */
+  --color-accent-hover:  #1F43AD;
+  --color-on-accent:     #FFFFFF;  /* 6.6:1 on accent */
+  --color-accent-soft:   #E6EDFF;
+  --color-focus:         #2952CC;
+  --color-error:         #B42318;  /* 6.6:1 */
+  --color-error-fill:    #FDECEA;
+  --color-warning:       #8A4B00;
+  --color-warning-fill:  #FFF4D6;
+  --color-success:       #0B6B3A;
+  --color-success-fill:  #E3F7EC;
+  --color-span-fill:     rgb(41 82 204 / 0.12);
+
+  /* --- Step roles (light) --- */
+  --role-pivot-fill:    #FFEFC2;
+  --role-pivot-line:    #A66300;  /* 4.8:1 on surface */
+  --role-pivot-ink:     #8A4B00;  /* 6.0:1 on fill */
+  --role-current-fill:  #DCE7FF;
+  --role-current-line:  #2952CC;
+  --role-current-ink:   #1D44B8;  /* 6.6:1 on fill */
+  --role-result-fill:   #D6F5E3;
+  --role-result-line:   #138A4C;  /* 4.4:1 on surface */
+  --role-result-ink:    #0B6B3A;  /* 5.7:1 on fill */
+  --role-changed-fill:  #EEE3FF;
+  --role-changed-line:  #7C3AED;
+  --role-changed-ink:   #6A2FC2;  /* 6.1:1 on fill */
+  --role-elim-fill:     #ECEDEF;
+  --role-elim-line:     #C9CCD2;  /* hatch */
+  --role-elim-ink:      #5B6270;  /* 5.2:1 on fill */
+
+  /* --- Vectors / eigenvalue identity colors (light) --- */
+  --vec-1:    #2952CC;  /* blue   6.6:1 */
+  --vec-2:    #C2410C;  /* orange 5.2:1 */
+  --vec-3:    #0F7B6C;  /* teal   5.2:1 */
+  --vec-4:    #7C3AED;  /* violet 5.7:1 */
+  --vec-proj: #8A4B00;  /* amber-brown 6.8:1 */
+
+  /* --- Polynomial degree colors (paired with column alignment) --- */
+  --poly-0: #4A5161;  /* constant */
+  --poly-1: #0F7B6C;  /* λ */
+  --poly-2: #C2410C;  /* λ² */
+  --poly-3: #2952CC;  /* λ³ */
+  --poly-4: #7C3AED;  /* λ⁴ */
+
+  /* --- Typography --- */
+  --font-sans: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-math-num: "STIX Two Text", "Latin Modern Math", "Cambria Math", "Cambria", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --text-xs:  0.75rem;   /* 12 */
+  --text-sm:  0.875rem;  /* 14 */
+  --text-md:  1rem;      /* 16 base */
+  --text-lg:  1.25rem;   /* 20 */
+  --text-xl:  1.5rem;    /* 24 */
+  --text-2xl: 2rem;      /* 32 */
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem); /* hero H1 */
+  --leading-tight: 1.2;
+  --leading-normal: 1.55;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* --- Spacing (4px base) --- */
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.25rem;  /* 20 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+  --space-10: 2.5rem;  /* 40 */
+  --space-12: 3rem;    /* 48 */
+  --space-16: 4rem;    /* 64 */
+
+  /* --- Sizes --- */
+  --cell-size: 3rem;
+  --cell-size-compact: 2.25rem;
+  --cell-size-wide: 4.5rem;
+  --control-h: 2.5rem;       /* 40 */
+  --control-h-touch: 2.75rem;/* 44 */
+
+  /* --- Radii --- */
+  --radius-sm: 4px;    /* cells, inputs */
+  --radius-md: 8px;    /* buttons, chips, tree nodes */
+  --radius-lg: 14px;   /* cards, panels */
+  --radius-pill: 999px;
+
+  /* --- Shadows (light) --- */
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+  --shadow-md: 0 4px 8px -2px rgb(16 24 40 / 0.08), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 12px 24px -6px rgb(16 24 40 / 0.14), 0 4px 8px -4px rgb(16 24 40 / 0.08);
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+
+  /* --- Motion --- */
+  --motion-scale: 1;              /* set to 0 for reduced motion */
+  --dur-instant: 120ms;
+  --dur-fast: 200ms;
+  --dur-base: 480ms;
+  --dur-slow: 560ms;
+  --dur-step-dwell: 1400ms;       /* autoplay pause after transition at 1x */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.0);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /* --- Layers --- */
+  --z-sticky: 10;
+  --z-dock: 20;
+  --z-popover: 30;
+  --z-dialog: 40;
+}
+
+/* Dark theme: follows the system unless the user forced light (no-JS fallback; the
+   inline <head> script normally sets data-theme before first paint). Keep in sync with
+   the [data-theme="dark"] block below. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg:            #0F1218;
+    --color-surface:       #171B23;
+    --color-sunken:        #11151C;
+    --color-border:        #2C3340;
+    --color-border-strong: #5F6878;  /* 3.1:1 on surface */
+    --color-grid:          #232935;
+    --color-axis:          #8B93A3;
+    --text:                #E8EAF0;  /* 14.3:1 */
+    --text-muted:          #A9B0BF;  /* 7.9:1 */
+    --text-faint:          #8B93A3;  /* 5.6:1 */
+    --color-accent:        #7FA2FF;  /* 7.0:1 */
+    --color-accent-hover:  #A3BDFF;
+    --color-on-accent:     #0F1218;  /* 7.6:1 */
+    --color-accent-soft:   #1A2B55;
+    --color-focus:         #A3BDFF;
+    --color-error:         #FF8A80;
+    --color-error-fill:    #3A1614;
+    --color-warning:       #FFC857;
+    --color-warning-fill:  #3A2C0A;
+    --color-success:       #6EE0A0;
+    --color-success-fill:  #0E3524;
+    --color-span-fill:     rgb(127 162 255 / 0.14);
+  
+    --role-pivot-fill:    #3A2C0A;
+    --role-pivot-line:    #E0A526;
+    --role-pivot-ink:     #FFC857;  /* 8.8:1 on fill */
+    --role-current-fill:  #1A2B55;
+    --role-current-line:  #7FA2FF;
+    --role-current-ink:   #9DB8FF;  /* 7.1:1 */
+    --role-result-fill:   #0E3524;
+    --role-result-line:   #3FBF7A;
+    --role-result-ink:    #6EE0A0;  /* 8.3:1 */
+    --role-changed-fill:  #2E1F4D;
+    --role-changed-line:  #A97BFF;
+    --role-changed-ink:   #C9A8FF;  /* 7.4:1 */
+    --role-elim-fill:     #1E232C;
+    --role-elim-line:     #343B48;
+    --role-elim-ink:      #8B93A3;  /* 5.1:1 */
+  
+    --vec-1:    #7FA2FF;
+    --vec-2:    #FF9A5C;
+    --vec-3:    #4FD1C0;
+    --vec-4:    #C9A8FF;
+    --vec-proj: #FFC857;
+  
+    --poly-0: #A9B0BF;
+    --poly-1: #4FD1C0;
+    --poly-2: #FF9A5C;
+    --poly-3: #7FA2FF;
+    --poly-4: #C9A8FF;
+  
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.5);
+    --shadow-lg: 0 14px 28px -6px rgb(0 0 0 / 0.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg:            #0F1218;
+  --color-surface:       #171B23;
+  --color-sunken:        #11151C;
+  --color-border:        #2C3340;
+  --color-border-strong: #5F6878;  /* 3.1:1 on surface */
+  --color-grid:          #232935;
+  --color-axis:          #8B93A3;
+  --text:                #E8EAF0;  /* 14.3:1 */
+  --text-muted:          #A9B0BF;  /* 7.9:1 */
+  --text-faint:          #8B93A3;  /* 5.6:1 */
+  --color-accent:        #7FA2FF;  /* 7.0:1 */
+  --color-accent-hover:  #A3BDFF;
+  --color-on-accent:     #0F1218;  /* 7.6:1 */
+  --color-accent-soft:   #1A2B55;
+  --color-focus:         #A3BDFF;
+  --color-error:         #FF8A80;
+  --color-error-fill:    #3A1614;
+  --color-warning:       #FFC857;
+  --color-warning-fill:  #3A2C0A;
+  --color-success:       #6EE0A0;
+  --color-success-fill:  #0E3524;
+  --color-span-fill:     rgb(127 162 255 / 0.14);
+
+  --role-pivot-fill:    #3A2C0A;
+  --role-pivot-line:    #E0A526;
+  --role-pivot-ink:     #FFC857;  /* 8.8:1 on fill */
+  --role-current-fill:  #1A2B55;
+  --role-current-line:  #7FA2FF;
+  --role-current-ink:   #9DB8FF;  /* 7.1:1 */
+  --role-result-fill:   #0E3524;
+  --role-result-line:   #3FBF7A;
+  --role-result-ink:    #6EE0A0;  /* 8.3:1 */
+  --role-changed-fill:  #2E1F4D;
+  --role-changed-line:  #A97BFF;
+  --role-changed-ink:   #C9A8FF;  /* 7.4:1 */
+  --role-elim-fill:     #1E232C;
+  --role-elim-line:     #343B48;
+  --role-elim-ink:      #8B93A3;  /* 5.1:1 */
+
+  --vec-1:    #7FA2FF;
+  --vec-2:    #FF9A5C;
+  --vec-3:    #4FD1C0;
+  --vec-4:    #C9A8FF;
+  --vec-proj: #FFC857;
+
+  --poly-0: #A9B0BF;
+  --poly-1: #4FD1C0;
+  --poly-2: #FF9A5C;
+  --poly-3: #7FA2FF;
+  --poly-4: #C9A8FF;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 14px 28px -6px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-scale: 0; }
+}
+:root[data-motion="reduced"] { --motion-scale: 0; }

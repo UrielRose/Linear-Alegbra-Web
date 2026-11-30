@@ -1,0 +1,107 @@
+/* Feature page shell (DESIGN §1.3, §6). */
+
+.feature-page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+.feature-page:focus {
+  outline: none;
+}
+.page-head {
+  margin-bottom: var(--space-6);
+}
+.page-head__intro {
+  color: var(--text-muted);
+  max-width: 65ch;
+}
+.feature-page__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+.input-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4);
+  min-width: 0;
+  align-self: start;
+}
+.preset-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+select {
+  font: inherit;
+  min-height: var(--control-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--text);
+}
+.input-options {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+.input-options legend {
+  font-weight: var(--weight-semibold);
+  padding: 0 var(--space-1);
+}
+.input-options__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+.input-options__row--check {
+  flex-direction: row;
+  align-items: center;
+}
+.input-options__row--check input {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.input-options__hint,
+.input-panel__note {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+.input-panel__extras:empty {
+  display: none;
+}
+.next-topic {
+  margin-top: var(--space-8);
+  text-align: right;
+}
+
+@media (min-width: 480px) {
+  .feature-page {
+    padding: var(--space-5);
+  }
+}
+@media (min-width: 768px) {
+  .feature-page {
+    padding: var(--space-6);
+  }
+}
+@media (min-width: 1200px) {
+  .feature-page {
+    padding: var(--space-8);
+  }
+  .feature-page__body {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+  .input-panel {
+    position: sticky;
+    top: 72px;
+  }
+}

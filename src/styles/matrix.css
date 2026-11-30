@@ -1,0 +1,368 @@
+/* Stage matrices and cell roles (DESIGN §2.2, §2.3). */
+
+.matrix-wrap {
+  margin: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.matrix__label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  min-height: 1.4em;
+}
+.matrix-wrap__body {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.matrix {
+  --cell-w: var(--cell-size);
+  --cell-h: var(--cell-size);
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--cols), var(--cell-w));
+  grid-auto-rows: var(--cell-h);
+  gap: 2px;
+  padding: 4px 10px;
+  font-family: var(--font-math-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-md);
+}
+.matrix--compact {
+  --cell-w: var(--cell-size-compact);
+  --cell-h: var(--cell-size-compact);
+  font-size: var(--text-sm);
+}
+.matrix--wide {
+  --cell-w: var(--cell-size-wide);
+}
+.matrix__row {
+  display: contents;
+}
+
+/* Square brackets with serifs. */
+.matrix::before,
+.matrix::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border: 2px solid var(--text);
+}
+.matrix::before {
+  left: 0;
+  border-right: 0;
+}
+.matrix::after {
+  right: 0;
+  border-left: 0;
+}
+.matrix--det::before,
+.matrix--det::after {
+  width: 0;
+  border-top: 0;
+  border-bottom: 0;
+}
+.matrix--bare::before,
+.matrix--bare::after {
+  display: none;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: visible;
+}
+.cell__value {
+  display: inline-block;
+}
+.cell__value--ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.cell--augment-start {
+  margin-left: 8px;
+}
+.cell--augment-start::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: -2px;
+  bottom: -2px;
+  border-left: 1.5px solid var(--text-muted);
+}
+
+/* Fill precedence: pivot > result > current > changed > operand > eliminated.
+   Rules are ordered lowest → highest so later (higher) roles win. */
+.cell--placeholder {
+  background: var(--color-sunken);
+  border: 1px dashed var(--color-border-strong);
+  color: var(--text-faint);
+}
+.cell--zero {
+  color: var(--text-muted);
+}
+.cell--free {
+  border: 2px dashed var(--role-pivot-line);
+}
+.cell--eliminated {
+  background: var(--role-elim-fill)
+    repeating-linear-gradient(45deg, transparent 0 5px, var(--role-elim-line) 5px 6px);
+  color: var(--role-elim-ink);
+  text-decoration: line-through;
+}
+.cell--operand {
+  background: var(--role-current-fill);
+  border: 2px dashed var(--role-current-line);
+  color: var(--role-current-ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.cell--changed {
+  background: var(--role-changed-fill);
+  border: 2px solid var(--role-changed-line);
+  color: var(--role-changed-ink);
+  text-decoration: none;
+  animation: cell-pulse 600ms var(--ease-standard) 1;
+}
+.cell--changed::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--role-changed-line);
+}
+.cell--current {
+  background: var(--role-current-fill);
+  text-decoration: none;
+}
+.cell--result {
+  background: var(--role-result-fill);
+  border: 2px solid var(--role-result-line);
+  border-bottom-width: 3px;
+  color: var(--role-result-ink);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+.is-final .cell--result::after {
+  content: '✓';
+  position: absolute;
+  top: 0;
+  right: 3px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+.cell--pivot {
+  background: var(--role-pivot-fill);
+  border: 2px solid var(--role-pivot-line);
+  box-shadow: inset 0 0 0 2px var(--role-pivot-fill), inset 0 0 0 3px var(--role-pivot-line);
+  color: var(--role-pivot-ink);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+.cell--pivot::before {
+  content: '◆';
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: 8px;
+  line-height: 1;
+}
+@keyframes cell-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--role-changed-line) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--role-changed-line) 40%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+:root[data-motion='reduced'] .cell--changed {
+  animation: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--role-changed-line) 40%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell--changed {
+    animation: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--role-changed-line) 40%, transparent);
+  }
+}
+
+.cell__badge {
+  position: absolute;
+  top: -2px;
+  right: 2px;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: var(--weight-bold);
+  color: var(--role-current-ink);
+}
+.cell__tag {
+  position: absolute;
+  bottom: -14px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  color: var(--role-pivot-ink);
+}
+.cell__sign {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+  font-family: var(--font-sans);
+}
+
+/* Bands beside the current row / above the current column. */
+.band {
+  position: absolute;
+  background: var(--role-current-line);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.band--row {
+  left: -10px;
+  width: 3px;
+  top: calc(4px + var(--band-index) * (var(--cell-h) + 2px));
+  height: var(--cell-h);
+}
+.band--col {
+  top: -10px;
+  height: 3px;
+  left: calc(10px + var(--band-index) * (var(--cell-w) + 2px));
+  width: var(--cell-w);
+}
+
+/* Row-operation gutter. */
+.rowop-gutter {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(var(--rows), var(--cell-size));
+  row-gap: 2px;
+  padding: 4px 0 4px 28px;
+  align-items: center;
+}
+.rowop-label {
+  justify-self: start;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--role-changed-fill);
+  color: var(--role-changed-ink);
+  border: 1px solid var(--role-changed-line);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.rowop-arrow {
+  position: absolute;
+  left: 2px;
+  top: 4px;
+  bottom: 4px;
+  width: 22px;
+  height: calc(100% - 8px);
+  overflow: visible;
+}
+.rowop-arrow path {
+  fill: none;
+  stroke: var(--role-changed-line);
+  stroke-width: 2px;
+}
+
+/* Column headers (e.g. λ chips above P). */
+.matrix__col-headers {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell-size));
+  gap: 2px;
+  padding: 0 10px;
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/* Role words in explanations (DESIGN §2.7): same ink + distinct underline style. */
+.role-word {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  text-decoration-line: underline;
+}
+.role-word--pivot {
+  color: var(--role-pivot-ink);
+  text-decoration-style: double;
+}
+.role-word--current,
+.role-word--operand {
+  color: var(--role-current-ink);
+  text-decoration-style: dashed;
+}
+.role-word--result {
+  color: var(--role-result-ink);
+  text-decoration-style: solid;
+  text-decoration-thickness: 3px;
+}
+.role-word--changed {
+  color: var(--role-changed-ink);
+  text-decoration-style: dotted;
+}
+
+/* Role colouring inside KaTeX: \htmlClass{tex-pivot}{...} */
+.tex-pivot {
+  color: var(--role-pivot-ink);
+}
+.tex-current,
+.tex-operand {
+  color: var(--role-current-ink);
+}
+.tex-result {
+  color: var(--role-result-ink);
+}
+.tex-changed {
+  color: var(--role-changed-ink);
+}
+.tex-poly-0 {
+  color: var(--poly-0);
+}
+.tex-poly-1 {
+  color: var(--poly-1);
+}
+.tex-poly-2 {
+  color: var(--poly-2);
+}
+.tex-poly-3 {
+  color: var(--poly-3);
+}
+.tex-poly-4 {
+  color: var(--poly-4);
+}
+
+@media (max-width: 479px) {
+  .matrix {
+    --cell-w: 2.5rem;
+    --cell-h: 2.5rem;
+  }
+  .matrix--compact {
+    --cell-w: 2rem;
+    --cell-h: 2rem;
+  }
+  .matrix--wide {
+    --cell-w: 3.75rem;
+  }
+}

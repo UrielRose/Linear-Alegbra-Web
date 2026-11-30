@@ -1,0 +1,278 @@
+/* Step viewer: stage, controls, timeline, explanation panel (DESIGN §2.3–2.7). */
+
+.step-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4);
+}
+.step-viewer__title {
+  font-size: var(--text-lg);
+  margin: 0;
+}
+.step-viewer__title:focus {
+  outline: none;
+}
+.step-viewer__title:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.stage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--space-4);
+  min-height: 12rem;
+  padding: var(--space-6) var(--space-4);
+  overflow-x: auto;
+  overflow-y: visible;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  /* Fade edges hint at horizontal scroll inside the stage only. */
+  scrollbar-width: thin;
+}
+.stage--empty {
+  justify-content: center;
+}
+.stage__op {
+  font-size: var(--text-xl);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.stage__item {
+  flex-shrink: 0;
+}
+.stage-custom {
+  min-width: 0;
+}
+
+/* Multiplication "falk" layout helper for features: B above C, A left of C. */
+.stage--falk {
+  display: grid;
+  grid-template-areas:
+    '. op b'
+    'a eq c';
+  grid-template-columns: auto auto auto;
+  justify-content: safe center;
+}
+
+.stage-callouts:empty {
+  display: none;
+}
+
+.matrix--compact + .rowop-gutter {
+  grid-template-rows: repeat(var(--rows), var(--cell-size-compact));
+}
+
+/* Legend */
+.role-legend summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.role-legend__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.role-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.role-legend__swatch {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Controls */
+.step-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  min-height: 48px;
+}
+.step-controls__nav {
+  display: flex;
+  gap: var(--space-1);
+}
+.step-controls__extra {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.step-counter {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  min-width: 7.5em;
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .step-controls {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-dock);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    margin: 0 calc(-1 * var(--space-4));
+    padding: var(--space-2) var(--space-4);
+  }
+}
+@media (max-width: 479px) {
+  .step-controls__extra {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Timeline */
+.step-timeline {
+  padding: var(--space-4) var(--space-1) var(--space-2);
+  cursor: pointer;
+  touch-action: none;
+  border-radius: var(--radius-md);
+}
+.step-timeline__track {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+.step-timeline__group {
+  position: relative;
+  min-width: 0;
+  flex-basis: 0;
+}
+.step-timeline__group-label {
+  display: block;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: var(--space-1);
+}
+.step-timeline__ticks {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 16px;
+  border-top: 2px solid var(--color-border);
+  padding-top: 4px;
+}
+.step-timeline__tick {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+  flex-shrink: 0;
+}
+.step-timeline__tick.is-visited {
+  background: color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+.step-timeline__tick.is-current {
+  width: 12px;
+  height: 12px;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.step-timeline--dense .step-timeline__tick {
+  width: 2px;
+  height: 8px;
+  border-radius: 0;
+}
+.step-timeline--dense .step-timeline__tick.is-current {
+  width: 4px;
+  height: 12px;
+}
+
+/* Explanation panel */
+.explain-panel {
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+.explain-panel__title {
+  font-size: var(--text-lg);
+}
+.explain-panel__text {
+  max-width: 65ch;
+}
+.explain-panel__math {
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 1.15em;
+}
+.explain-panel__math:empty {
+  display: none;
+}
+.explain-panel__sofar {
+  margin-top: var(--space-3);
+  background: var(--color-sunken);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+}
+.explain-panel__sofar-label {
+  margin: 0;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.explain-why {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+.explain-why summary {
+  cursor: pointer;
+  color: var(--color-accent);
+}
+
+/* Stale overlay */
+.viewer-wrap {
+  position: relative;
+  min-width: 0;
+}
+.stage-stale {
+  display: none;
+}
+.viewer-wrap.is-stale .stage-stale {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8rem;
+  z-index: var(--z-popover);
+}
+.viewer-wrap.is-stale .step-viewer {
+  opacity: 0.6;
+}

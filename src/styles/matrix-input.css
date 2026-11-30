@@ -1,0 +1,118 @@
+/* Matrix input component (DESIGN §5). */
+
+.matrix-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.matrix-input__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.matrix-input__name {
+  font-weight: var(--weight-bold);
+  font-family: var(--font-math-num);
+  font-size: var(--text-lg);
+  font-style: italic;
+}
+.matrix-input__tools {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.matrix-input__size {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.size-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.size-stepper__label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-right: var(--space-1);
+}
+.size-stepper__value {
+  min-width: 2.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+.matrix-input__times {
+  color: var(--text-muted);
+}
+.matrix-input__scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 2px;
+}
+.matrix-input__grid {
+  --cell-w: var(--cell-size);
+  --cell-h: var(--cell-size);
+}
+.matrix-input__cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  min-width: 0;
+  padding: 0 2px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--text);
+  font-family: var(--font-math-num);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: center;
+}
+.matrix-input__cell:focus-visible,
+.matrix-input__cell:focus {
+  outline: none;
+  border: 2px solid var(--color-accent);
+  box-shadow: var(--focus-ring);
+}
+.matrix-input__cell.is-normalized {
+  background: var(--color-success-fill);
+}
+.matrix-input__cell.is-invalid {
+  border: 2px solid var(--color-error);
+  background: var(--color-error-fill)
+    linear-gradient(225deg, var(--color-error) 0 6px, transparent 6px);
+}
+.matrix-input__error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+.matrix-input__hint {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  margin: 0;
+}
+@media (pointer: coarse) {
+  .matrix-input__cell {
+    width: max(var(--cell-size), 44px);
+    height: max(var(--cell-size), 44px);
+  }
+}
+@media (max-width: 479px) {
+  .matrix-input__cell {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .matrix-input__grid {
+    --cell-w: 2.75rem;
+    --cell-h: 2.75rem;
+  }
+}
+
+/* Input grid uses .matrix brackets but with its own cell sizing. */
+.matrix-input__grid.matrix {
+  grid-auto-rows: auto;
+}

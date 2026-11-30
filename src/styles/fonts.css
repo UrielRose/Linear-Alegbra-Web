@@ -1,0 +1,4 @@
+/* Self-hosted fonts via npm (bundled by Vite, no CDN). DESIGN §4.1. */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource/stix-two-text/latin-400.css';
+@import '@fontsource/stix-two-text/latin-700.css';
