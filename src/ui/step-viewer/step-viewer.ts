@@ -81,6 +81,7 @@ export class StepViewer {
   private readonly why: HTMLDetailsElement;
   private readonly onKeyDown = (e: KeyboardEvent): void => this.handleKey(e);
   private readonly onMotionChange = (): void => this.syncMotionButton();
+  private readonly onResize = (): void => this.syncScrollables();
 
   constructor(root: HTMLElement, options: StepViewerOptions = {}) {
     this.root = root;
@@ -94,7 +95,7 @@ export class StepViewer {
     this.titleEl = h(options.headingLevel === 3 ? 'h3' : 'h2', { class: 'step-viewer__title', id: headingId, tabindex: '-1' });
     this.counterEl = h('p', { class: 'step-counter' });
     this.chipsEl = h('div', { class: 'stage-chips-wrap' });
-    this.stageEl = h('div', { class: 'stage', 'data-testid': 'stage' });
+    this.stageEl = h('div', { class: 'stage', 'data-testid': 'stage', role: 'region', 'aria-label': 'Visualization stage' });
     this.calloutsEl = h('div', { class: 'stage-callouts' });
     this.legendEl = h('details', { class: 'role-legend' });
     this.liveEl = h('div', { class: 'sr-narration visually-hidden', 'aria-live': 'polite', 'aria-atomic': 'true' });
@@ -145,9 +146,9 @@ export class StepViewer {
 
     this.explainTitle = h('h3', { class: 'explain-panel__title' });
     this.explainText = h('p', { class: 'explain-panel__text' });
-    this.explainMath = h('div', { class: 'explain-panel__math' });
+    this.explainMath = h('div', { class: 'explain-panel__math', role: 'region', 'aria-label': 'Formula for this step' });
     this.explainCustom = h('div', { class: 'explain-panel__custom' });
-    this.sofar = h('div', { class: 'explain-panel__sofar' });
+    this.sofar = h('div', { class: 'explain-panel__sofar', role: 'region', 'aria-label': 'Result so far' });
     this.why = h('details', { class: 'explain-why' }) as HTMLDetailsElement;
     const explain = h('section', { class: 'explain-panel', 'aria-label': 'Explanation' }, this.explainTitle, this.explainText, this.explainMath, this.explainCustom, this.sofar, this.why);
 
@@ -170,6 +171,7 @@ export class StepViewer {
       activeKeyboardViewer = this;
     }
     window.addEventListener('la:motion', this.onMotionChange);
+    window.addEventListener('resize', this.onResize);
     this.syncMotionButton();
     this.renderEmpty();
   }
@@ -283,6 +285,7 @@ export class StepViewer {
     this.pause();
     this.detachKeyboard();
     window.removeEventListener('la:motion', this.onMotionChange);
+    window.removeEventListener('resize', this.onResize);
     this.runCleanups();
   }
 
@@ -331,6 +334,8 @@ export class StepViewer {
     if (t && (t.closest('[role="slider"]') || t.closest('[role="radiogroup"]') || t.closest('[role="tablist"]'))) {
       if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) return;
     }
+    // A focused scrollable region keeps plain arrows/Home/End for native scrolling.
+    if (t?.classList.contains('is-scrollable') && !e.shiftKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     const key = e.key;
     let handled = true;
     if ((key === 'ArrowRight' && e.shiftKey) || key === 'PageDown') this.userNav(() => this.nextGroup());
@@ -447,6 +452,7 @@ export class StepViewer {
 
     this.timeline.setCurrent(this.idx);
     this.syncButtons();
+    this.syncScrollables();
     this.announce(step);
     this.opts.onStepChange?.(this.idx, step);
   }
@@ -485,6 +491,20 @@ export class StepViewer {
     }
     this.btnPlay.setAttribute('aria-pressed', String(this.playing));
     this.root.classList.toggle('is-playing', this.playing);
+  }
+
+  /**
+   * axe scrollable-region-focusable (WCAG 2.1.1): regions that overflow horizontally become
+   * keyboard-focusable (tabindex 0) so keyboard users can scroll them; others stay out of
+   * the tab order.
+   */
+  private syncScrollables(): void {
+    for (const el of [this.stageEl, this.explainMath, this.sofar]) {
+      const scrollable = !el.hidden && el.scrollWidth > el.clientWidth + 1;
+      el.classList.toggle('is-scrollable', scrollable);
+      if (scrollable) el.tabIndex = 0;
+      else el.removeAttribute('tabindex');
+    }
   }
 
   private syncMotionButton(): void {

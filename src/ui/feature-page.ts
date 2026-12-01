@@ -160,9 +160,26 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
   // ---- input panel ------------------------------------------------------------
   const inputs: Record<string, MatrixInput> = {};
   const panel = h('section', { class: 'input-panel', 'aria-label': 'Input' });
+  // Filled in once the buttons exist (inputs may fire onChange before that).
+  const btns: { visualize?: HTMLButtonElement; stale?: HTMLButtonElement } = {};
   const markStale = (): void => {
     if (viewer.length > 0) stageWrap.classList.add('is-stale');
+    syncVisualizeEnabled();
   };
+  /**
+   * PRD UX-AC-03: Visualize is disabled while any cell is invalid. Uses aria-disabled so the
+   * button stays focusable; activating it anyway moves focus to the first invalid cell
+   * (DESIGN §5.4).
+   */
+  function syncVisualizeEnabled(): void {
+    const visualizeBtnEl = btns.visualize;
+    if (!visualizeBtnEl) return;
+    const invalid = Object.values(inputs).some((mi) => !mi.isValid());
+    visualizeBtnEl.setAttribute('aria-disabled', String(invalid));
+    visualizeBtnEl.classList.toggle('is-disabled', invalid);
+    visualizeBtnEl.title = invalid ? 'Fix the highlighted entries first' : '';
+    btns.stale?.setAttribute('aria-disabled', String(invalid));
+  }
   for (const spec of config.inputs) {
     const mi = new MatrixInput({
       ...spec.options,
@@ -231,6 +248,7 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
 
   const inputError = h('div', { class: 'input-panel__error' });
   const visualizeBtn = h('button', { class: 'btn btn--primary btn--block', type: 'button', 'data-testid': 'visualize' }, 'Visualize ▶');
+  btns.visualize = visualizeBtn;
   const assertive = h('div', { class: 'visually-hidden', 'aria-live': 'assertive' });
   const extrasEl = h('div', { class: 'input-panel__extras' });
   panel.append(inputError, visualizeBtn, extrasEl, assertive);
@@ -238,6 +256,7 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
   // ---- viewer -------------------------------------------------------------------
   const viewerEl = h('section', { id: 'viewer', 'aria-label': 'Step-by-step visualization' });
   const staleBtn = h('button', { class: 'btn btn--primary', type: 'button' }, 'Matrix changed — press Visualize');
+  btns.stale = staleBtn;
   const staleOverlay = h('div', { class: 'stage-stale' }, staleBtn);
   const stageWrap = h('div', { class: 'viewer-wrap' }, viewerEl, staleOverlay);
   staleBtn.addEventListener('click', () => page.visualize());
@@ -379,6 +398,7 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
     if (s !== null) viewer.goTo(s, 'none');
   }
   stageWrap.classList.remove('is-stale');
+  syncVisualizeEnabled();
   return page;
 }
 

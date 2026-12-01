@@ -5,6 +5,7 @@ import { stepIds } from './build';
 import { cofactorExpansionSteps } from './cofactor-steps';
 import { rowReductionSteps } from './rowop-steps';
 import { validateSteps } from './validate';
+import type { Polynomial } from '../core/polynomial';
 import { isOperator, type MatrixView } from './types';
 
 const firstMatrix = (s: { matrices: unknown[] }): MatrixView => s.matrices.find((m) => !isOperator(m as never)) as MatrixView;
@@ -76,6 +77,21 @@ describe('cofactorExpansionSteps', () => {
     const custom = cofactorExpansionSteps(node, { ids: stepIds('v'), lineReason: 'Custom reason.' });
     expect(custom[0]!.narration).toContain('Custom reason.');
     expect(validateSteps(user)).toEqual([]);
+  });
+  it('every step highlights at least one cell (DET-AC-09)', () => {
+    const A = M.matrix([[1, 0, 2, 0], [0, 3, 0, 1], [2, 0, 0, 1], [0, 1, 1, 0]]);
+    for (const s of cofactorExpansionSteps(cofactorExpand(A, RationalRing), { ids: stepIds('h') })) {
+      const roles = s.matrices.flatMap((m) => ('cells' in m ? m.cells.flat().flatMap((c) => c.roles) : []));
+      expect(roles.length, s.title).toBeGreaterThan(0);
+    }
+  });
+  it('custom cell text (constant-first polynomials)', () => {
+    const node = cofactorExpand(lambdaMatrix(M.matrix([[2, 1], [1, 2]])), PolynomialRing);
+    const steps = cofactorExpansionSteps(node, {
+      ids: stepIds('q'),
+      cell: { display: (x) => (x as Polynomial).toDisplay('λ', { ascending: true }), speech: (x) => (x as Polynomial).toSpeech('lambda', { ascending: true }) },
+    });
+    expect(firstMatrix(steps[0]!).cells[0]![0]).toMatchObject({ value: '2 \u2212 λ', speech: '2 minus lambda' });
   });
   it('1×1 and 2×2 roots', () => {
     expect(cofactorExpansionSteps(cofactorExpand(M.matrix([[4]]), RationalRing), { ids: stepIds('a') })).toHaveLength(1);

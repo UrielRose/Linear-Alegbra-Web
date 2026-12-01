@@ -229,6 +229,29 @@ export class MatrixInput {
 
   // ---- internals -------------------------------------------------------------
 
+  /**
+   * Rename the size steppers at runtime, e.g. Gram–Schmidt's "Dimension n" / "Number of
+   * vectors k" when the "vectors as rows" option swaps their meaning.
+   */
+  setLabels(labels: { rows?: string; cols?: string }): void {
+    const groups = this.el.querySelectorAll<HTMLElement>('.size-stepper');
+    const apply = (g: HTMLElement | undefined, label: string | undefined): void => {
+      if (!g || !label) return;
+      g.setAttribute('aria-label', label);
+      g.querySelector('.size-stepper__label')!.textContent = label;
+      const [minus, plus] = g.querySelectorAll('button');
+      minus?.setAttribute('aria-label', `Decrease ${label.toLowerCase()}`);
+      plus?.setAttribute('aria-label', `Increase ${label.toLowerCase()}`);
+    };
+    apply(groups[0], labels.rows);
+    apply(groups[1], labels.cols);
+  }
+
+  /** True when every cell parses (no UI side effects). */
+  isValid(): boolean {
+    return this.read().ok;
+  }
+
   private stepper(label: string, onStep: (delta: number) => void): { el: HTMLElement; out: HTMLOutputElement } {
     const minus = h('button', { class: 'btn btn--secondary btn--icon btn--sm', type: 'button', 'aria-label': `Decrease ${label.toLowerCase()}` }, '−');
     const plus = h('button', { class: 'btn btn--secondary btn--icon btn--sm', type: 'button', 'aria-label': `Increase ${label.toLowerCase()}` }, '+');

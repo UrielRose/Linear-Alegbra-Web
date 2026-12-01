@@ -74,6 +74,13 @@ describe('MatrixInput', () => {
     expect(note.hidden).toBe(false);
     expect(note.textContent).toBe('Up to 4×4.');
   });
+  it('setLabels renames the steppers', () => {
+    const mi = new MatrixInput({ name: 'V', rows: 3, cols: 2 });
+    mi.setLabels({ rows: 'Number of vectors k', cols: 'Dimension n' });
+    const groups = mi.el.querySelectorAll('.size-stepper');
+    expect(groups[0]!.getAttribute('aria-label')).toBe('Number of vectors k');
+    expect(groups[1]!.querySelector('button')!.getAttribute('aria-label')).toBe('Decrease dimension n');
+  });
   it('paste fills and grows the grid', () => {
     const mi = new MatrixInput({ name: 'A', rows: 1, cols: 1 });
     mi.pasteGrid([['1', '2'], ['3', '4']]);

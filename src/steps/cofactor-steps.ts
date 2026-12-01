@@ -44,6 +44,11 @@ export interface CofactorStepOptions {
   lineChoice?: 'auto' | 'user';
   /** Custom plain-text reason for the root line, e.g. "Row 2 has the most zeros." */
   lineReason?: string;
+  /**
+   * Custom cell text for entries, e.g. constant-first polynomials in A − λI:
+   * `{ display: (p) => p.toDisplay('λ', { ascending: true }), speech: (p) => p.toSpeech('lambda', { ascending: true }) }`.
+   */
+  cell?: { display: (x: Formattable) => string; speech?: (x: Formattable) => string };
 }
 
 const ORD = (n: number): string => String(n + 1);
@@ -73,7 +78,7 @@ export function cofactorExpansionSteps<T extends Formattable>(root: CofactorNode
   const size = opts.size;
 
   const view = (key: string, node: CofactorNode<T>, label: string, roles?: (i: number, j: number) => Role[] | undefined, keyFn?: (i: number, j: number) => string): MatrixView =>
-    matrixView(key, node.matrix, {
+    matrixView(key, opts.cell ? node.matrix.map((r) => r.map((x) => ({ toDisplay: () => opts.cell!.display(x), toSpeech: () => opts.cell!.speech?.(x) ?? x.toSpeech() }))) : node.matrix, {
       label,
       ariaName: `Matrix ${key}`,
       decoration: 'det-bars',
@@ -177,7 +182,9 @@ export function cofactorExpansionSteps<T extends Formattable>(root: CofactorNode
       title: 'Add the terms',
       narration: `Adding all the terms gives ${detSpeech} equals ${node.det.toSpeech()}.`,
       explanationTex: `${detTex} = ${joinSigned(node.terms.map((t) => (t.skipped ? '+\\,0' : `${t.value.isZero() ? '+' : t.value.toTex().startsWith('-') ? '' : '+'}${t.value.toTex()}`)))} = ${node.det.toTex()}`,
-      matrices: [view(key, node, label)],
+      // Highlight the expansion line whose terms are being added (DET-AC-09: every step highlights).
+      matrices: [view(key, node, label, (i, j) => (onLine(i, j) ? ['result'] : undefined))],
+      annotations: [{ kind: 'band', matrixKey: key, axis: line.kind, index: line.index }],
       result: { label: 'Value', tex: `${detTex} = ${node.det.toTex()}` },
     });
   };

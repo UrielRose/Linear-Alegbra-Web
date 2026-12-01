@@ -52,12 +52,15 @@ test.describe('step viewer (demo page)', () => {
     await cell.blur();
     await expect(cell).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('.matrix-input__error')).toContainText('Row 2, column 2');
-    await page.getByTestId('visualize').click();
+    await expect(page.getByTestId('visualize')).toHaveAttribute('aria-disabled', 'true');
+    // aria-disabled keeps it focusable; activating it anyway focuses the first bad cell.
+    await page.getByTestId('visualize').click({ force: true });
     await expect(cell).toBeFocused();
     await cell.fill('6/8');
     await cell.blur();
     await expect(cell).toHaveValue('3/4');
     await expect(cell).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('visualize')).toHaveAttribute('aria-disabled', 'false');
   });
 
   test('reduced motion: no running animations after a step change (UX-AC-06)', async ({ browser }) => {
