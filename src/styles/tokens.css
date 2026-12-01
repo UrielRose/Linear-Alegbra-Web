@@ -51,6 +51,7 @@
   --vec-2:    #C2410C;  /* orange 5.2:1 */
   --vec-3:    #0F7B6C;  /* teal   5.2:1 */
   --vec-4:    #7C3AED;  /* violet 5.7:1 */
+  --vec-5:    #9D174D;  /* magenta 7.6:1 (Tech Lead addition, 5th vector) */
   --vec-proj: #8A4B00;  /* amber-brown 6.8:1 */
 
   /* --- Polynomial degree colors (paired with column alignment) --- */
@@ -59,6 +60,7 @@
   --poly-2: #C2410C;  /* λ² */
   --poly-3: #2952CC;  /* λ³ */
   --poly-4: #7C3AED;  /* λ⁴ */
+  --poly-5: #9D174D;  /* λ⁵ (Tech Lead addition, 5×5 charpoly) */
 
   /* --- Typography --- */
   --font-sans: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -176,13 +178,15 @@
     --vec-2:    #FF9A5C;
     --vec-3:    #4FD1C0;
     --vec-4:    #C9A8FF;
-    --vec-proj: #FFC857;
+    --vec-5:    #F48FB1;
+  --vec-proj: #FFC857;
   
     --poly-0: #A9B0BF;
     --poly-1: #4FD1C0;
     --poly-2: #FF9A5C;
     --poly-3: #7FA2FF;
     --poly-4: #C9A8FF;
+    --poly-5: #F48FB1;
   
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.5);
@@ -235,6 +239,7 @@
   --vec-2:    #FF9A5C;
   --vec-3:    #4FD1C0;
   --vec-4:    #C9A8FF;
+  --vec-5:    #F48FB1;
   --vec-proj: #FFC857;
 
   --poly-0: #A9B0BF;
@@ -242,6 +247,7 @@
   --poly-2: #FF9A5C;
   --poly-3: #7FA2FF;
   --poly-4: #C9A8FF;
+  --poly-5: #F48FB1;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.5);

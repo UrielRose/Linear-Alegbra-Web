@@ -363,6 +363,9 @@
 .tex-poly-4 {
   color: var(--poly-4);
 }
+.tex-poly-5 {
+  color: var(--poly-5);
+}
 
 @media (max-width: 479px) {
   .matrix {
