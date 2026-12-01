@@ -65,6 +65,21 @@ export interface MatrixView {
   columnHeaders?: string[];
   /** Vertical separator after this many columns (augmented matrices [A | b]). */
   augmentAfter?: number;
+  /**
+   * Outlined rectangular regions (0-based, inclusive), e.g. Jordan blocks (`.jordan-block`
+   * look: tone 'result'), a minor, the active part of an augmented matrix. Decorative:
+   * describe them in the narration too.
+   */
+  regions?: MatrixRegion[];
+}
+
+export interface MatrixRegion {
+  /** First/last row and column, inclusive. */
+  rows: [number, number];
+  cols: [number, number];
+  tone?: 'result' | 'pivot' | 'current' | 'changed';
+  /** Short plain-text label shown above the region (e.g. "J₂(3)"). */
+  label?: string;
 }
 
 /** Stage items between matrices, e.g. operators `·`, `=`, `→`, `~`. */

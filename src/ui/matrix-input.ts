@@ -30,6 +30,11 @@ export interface MatrixInputOptions {
   onResize?: (rows: number, cols: number) => void;
   /** Extra note under the grid (defaults to the accepted-syntax hint). */
   hint?: string;
+  /**
+   * Shown (as visible text under the size steppers and as the + buttons' tooltip) while the
+   * input is at its maximum size, e.g. "Jordan form supports up to 4×4." (PRD F4 edge case).
+   */
+  limitNote?: string;
 }
 
 export interface CellError {
@@ -66,6 +71,7 @@ export class MatrixInput {
   private inputs: HTMLInputElement[][] = [];
   private readonly gridEl: HTMLElement;
   private readonly errorEl: HTMLElement;
+  private readonly limitEl: HTMLElement;
   private readonly rowsOut: HTMLOutputElement;
   private readonly colsOut: HTMLOutputElement | null;
   private readonly errorId = uid('mi-err');
@@ -107,8 +113,9 @@ export class MatrixInput {
 
     this.gridEl = h('div', { class: 'matrix-input__grid matrix', role: 'group', 'aria-label': `Matrix ${options.name} entries` });
     this.errorEl = h('p', { class: 'matrix-input__error', id: this.errorId, hidden: true });
+    this.limitEl = h('p', { class: 'matrix-input__limit', hidden: true, 'aria-live': 'polite' });
     const hint = h('p', { class: 'matrix-input__hint' }, options.hint ?? ENTRY_HINT);
-    this.el.append(title, sizeRow, h('div', { class: 'matrix-input__scroll' }, this.gridEl), this.errorEl, hint);
+    this.el.append(title, sizeRow, this.limitEl, h('div', { class: 'matrix-input__scroll' }, this.gridEl), this.errorEl, hint);
     this.rebuild();
   }
 
@@ -123,7 +130,7 @@ export class MatrixInput {
   }
 
   /** Change size limits (e.g. cofactor 4×4 vs row reduction 5×5); clamps the current size. */
-  setLimits(limits: { minRows?: number; maxRows?: number; minCols?: number; maxCols?: number }): void {
+  setLimits(limits: { minRows?: number; maxRows?: number; minCols?: number; maxCols?: number; limitNote?: string }): void {
     Object.assign(this.opts, limits);
     this.setSize(this.r, this.c);
     this.syncSteppers();
@@ -148,6 +155,7 @@ export class MatrixInput {
 
   /** Set values (resizes to fit, within limits). Accepts strings or Fractions. */
   setValues(values: readonly (readonly (string | Fraction)[])[]): void {
+    const [oldR, oldC] = [this.r, this.c];
     const rows = values.length;
     const cols = values[0]?.length ?? 0;
     this.values = values.map((r) => r.map((v) => (typeof v === 'string' ? v : v.toString())));
@@ -155,6 +163,7 @@ export class MatrixInput {
     this.c = this.opts.square ? this.r : clamp(cols, this.opts.minCols, this.opts.maxCols);
     this.values = Array.from({ length: this.r }, (_, i) => Array.from({ length: this.c }, (_, j) => this.values[i]?.[j] ?? '0'));
     this.rebuild();
+    if (this.r !== oldR || this.c !== oldC) this.opts.onResize?.(this.r, this.c);
     this.opts.onChange?.();
   }
 
@@ -238,10 +247,17 @@ export class MatrixInput {
       if (!g) return;
       const [minus, plus] = g.querySelectorAll('button');
       if (minus) minus.disabled = v <= min;
-      if (plus) plus.disabled = v >= max;
+      if (plus) {
+        plus.disabled = v >= max;
+        if (plus.disabled && this.opts.limitNote) plus.title = this.opts.limitNote;
+        else plus.removeAttribute('title');
+      }
     };
     setBtns(rowsGroup, this.r, this.opts.minRows, this.opts.maxRows);
     setBtns(colsGroup, this.c, this.opts.minCols, this.opts.maxCols);
+    const atMax = this.r >= this.opts.maxRows || (!this.opts.square && this.c >= this.opts.maxCols);
+    this.limitEl.hidden = !(atMax && this.opts.limitNote);
+    this.limitEl.textContent = atMax && this.opts.limitNote ? this.opts.limitNote : '';
   }
 
   private captureValues(): void {

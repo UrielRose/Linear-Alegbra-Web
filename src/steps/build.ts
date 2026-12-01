@@ -3,7 +3,7 @@
  * across features: cell key = `${matrixKey}:${row}:${col}` (0-based) unless overridden.
  */
 import { Fraction } from '../core/rational';
-import type { CellView, MatrixView, Role, StageOperator } from './types';
+import type { CellView, MatrixRegion, MatrixView, Role, StageOperator } from './types';
 
 /** Anything that formats itself (Fraction, Polynomial, Surd) or a ready display string. */
 export type CellValue = string | { toDisplay(): string; toSpeech(): string };
@@ -38,6 +38,7 @@ export interface MatrixViewOptions {
   area?: string;
   columnHeaders?: string[];
   augmentAfter?: number;
+  regions?: MatrixRegion[];
 }
 
 /** Build a MatrixView from a 2-D array of values. */
@@ -66,6 +67,7 @@ export function matrixView(key: string, values: readonly (readonly CellValue[])[
   if (opts.area) view.area = opts.area;
   if (opts.columnHeaders) view.columnHeaders = opts.columnHeaders;
   if (opts.augmentAfter !== undefined) view.augmentAfter = opts.augmentAfter;
+  if (opts.regions?.length) view.regions = opts.regions;
   return view;
 }
 

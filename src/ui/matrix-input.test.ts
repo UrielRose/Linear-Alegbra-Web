@@ -58,6 +58,22 @@ describe('MatrixInput', () => {
     mi.identity();
     expect(mi.getRaw()[2]).toEqual(['0', '0', '1', '0']);
   });
+  it('setValues fires onResize when the size changes (computed option defaults)', () => {
+    const onResize = vi.fn();
+    const mi = new MatrixInput({ name: 'A', rows: 2, cols: 2, onResize });
+    mi.setValues([['1', '2'], ['3', '4']]);
+    expect(onResize).not.toHaveBeenCalled();
+    mi.setValues([['1', '2', '3']]);
+    expect(onResize).toHaveBeenCalledWith(1, 3);
+  });
+  it('shows the limit note at the maximum size', () => {
+    const mi = new MatrixInput({ name: 'A', rows: 3, cols: 3, square: true, maxRows: 4, limitNote: 'Up to 4×4.' });
+    const note = mi.el.querySelector<HTMLElement>('.matrix-input__limit')!;
+    expect(note.hidden).toBe(true);
+    mi.setSize(4, 4);
+    expect(note.hidden).toBe(false);
+    expect(note.textContent).toBe('Up to 4×4.');
+  });
   it('paste fills and grows the grid', () => {
     const mi = new MatrixInput({ name: 'A', rows: 1, cols: 1 });
     mi.pasteGrid([['1', '2'], ['3', '4']]);

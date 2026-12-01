@@ -60,6 +60,18 @@ export function renderMatrix(view: MatrixView, annotations: readonly Annotation[
     grid.append(rowEl);
   });
 
+  for (const reg of view.regions ?? []) {
+    const [r0, r1] = reg.rows;
+    const [c0, c1] = reg.cols;
+    const el = h('div', {
+      class: `matrix__region matrix__region--${reg.tone ?? 'result'}`,
+      'aria-hidden': 'true',
+      style: `--r0:${r0};--c0:${c0};--rspan:${r1 - r0 + 1};--cspan:${c1 - c0 + 1}`,
+    });
+    if (reg.label) el.append(h('span', { class: 'matrix__region-label' }, reg.label));
+    grid.append(el);
+  }
+
   const wrap = h('figure', { class: 'matrix-wrap stage__item', 'data-matrix-key': view.key });
   if (view.area) wrap.style.gridArea = view.area;
   if (view.label) {

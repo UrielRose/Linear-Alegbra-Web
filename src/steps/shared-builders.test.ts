@@ -67,6 +67,16 @@ describe('cofactorExpansionSteps', () => {
     expect(firstMatrix(steps[0]!).cells[0]![0]!.value).toBe('−λ + 2');
     expect(firstMatrix(steps[0]!).cells[0]![0]!.speech).toBe('minus lambda plus 2');
   });
+  it('narrates a user-chosen line without claiming "most zeros"', () => {
+    const A = M.matrix([[1, 2, 3], [4, 5, 6], [7, 8, 10]]);
+    const node = cofactorExpand(A, RationalRing, { line: { kind: 'col', index: 2 } });
+    const user = cofactorExpansionSteps(node, { ids: stepIds('u'), lineChoice: 'user' });
+    expect(user[0]!.narration).toContain('the one you chose');
+    expect(user[0]!.narration).not.toContain('most zeros');
+    const custom = cofactorExpansionSteps(node, { ids: stepIds('v'), lineReason: 'Custom reason.' });
+    expect(custom[0]!.narration).toContain('Custom reason.');
+    expect(validateSteps(user)).toEqual([]);
+  });
   it('1×1 and 2×2 roots', () => {
     expect(cofactorExpansionSteps(cofactorExpand(M.matrix([[4]]), RationalRing), { ids: stepIds('a') })).toHaveLength(1);
     const two = cofactorExpansionSteps(cofactorExpand(M.matrix([[2, 1], [1, 3]]), RationalRing), { ids: stepIds('b') });

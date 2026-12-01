@@ -90,6 +90,11 @@
   font-size: var(--text-sm);
   margin: 0;
 }
+.matrix-input__limit {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-warning);
+}
 .matrix-input__hint {
   color: var(--text-muted);
   font-size: var(--text-xs);

@@ -36,6 +36,14 @@ export interface CofactorStepOptions {
   group?: string;
   /** Cell size for matrices with wide entries (polynomials). */
   size?: MatrixView['size'];
+  /**
+   * How the ROOT expansion line was chosen (minors are always chosen automatically):
+   * 'auto' (default) narrates "the line with the most zeros"; 'user' narrates
+   * "the line you chose". `lineReason` overrides the sentence entirely.
+   */
+  lineChoice?: 'auto' | 'user';
+  /** Custom plain-text reason for the root line, e.g. "Row 2 has the most zeros." */
+  lineReason?: string;
 }
 
 const ORD = (n: number): string => String(n + 1);
@@ -74,7 +82,17 @@ export function cofactorExpansionSteps<T extends Formattable>(root: CofactorNode
       ...(size ? { size } : {}),
     });
 
-  const walk = (node: CofactorNode<T>, key: string, label: string, detTex: string, detSpeech: string, group: string): void => {
+  const reasonFor = (line: ExpansionLine, isRoot: boolean): string => {
+    if (isRoot && opts.lineReason) return opts.lineReason;
+    const what = line.kind === 'row' ? 'This row' : 'This column';
+    if (isRoot && opts.lineChoice === 'user') {
+      const zeros = root.terms.filter((t) => t.skipped).length;
+      return `${what} is the one you chose${zeros > 0 ? `; each of its ${zeros} zero ${zeros === 1 ? 'entry removes' : 'entries remove'} a whole term` : ''}.`;
+    }
+    return `${what} has the most zeros, and each zero entry removes a whole term.`;
+  };
+
+  const walk = (node: CofactorNode<T>, key: string, label: string, detTex: string, detSpeech: string, group: string, isRoot = false): void => {
     const push = (s: Omit<Step, 'id' | 'group'>): void => {
       steps.push({ id: opts.ids(), group, ...s });
     };
@@ -105,8 +123,8 @@ export function cofactorExpansionSteps<T extends Formattable>(root: CofactorNode
     const formula = joinSigned(node.terms.map((t) => termTex(t, `M_{${sub(t.i, t.j)}}`)));
     push({
       title: `Expand along ${lineName(line)}`,
-      narration: `Expand ${detSpeech} along ${lineName(line)}. ${line.kind === 'row' ? 'This row' : 'This column'} has the most zeros, and each zero entry removes a whole term. Signs follow the checkerboard pattern plus, minus, plus.`,
-      explanation: `Expand along ${lineName(line)}, the line with the most zeros. Each entry is multiplied by its sign (checkerboard pattern) and its minor.`,
+      narration: `Expand ${detSpeech} along ${lineName(line)}. ${reasonFor(line, isRoot)} Signs follow the checkerboard pattern plus, minus, plus.`,
+      explanation: `Expand along ${lineName(line)}. ${reasonFor(line, isRoot)} Each entry is multiplied by its sign (checkerboard pattern) and its minor.`,
       explanationTex: `${detTex} = ${formula}`,
       matrices: [view(key, node, label, (i, j) => (onLine(i, j) ? ['current'] : undefined))],
       annotations: [{ kind: 'sign-pattern', matrixKey: key }, { kind: 'band', matrixKey: key, axis: line.kind, index: line.index }],
@@ -164,6 +182,6 @@ export function cofactorExpansionSteps<T extends Formattable>(root: CofactorNode
     });
   };
 
-  walk(root, rootKey, rootKey, opts.detTex ?? '\\det A', opts.detSpeech ?? 'the determinant of A', opts.group ?? 'Expand');
+  walk(root, rootKey, rootKey, opts.detTex ?? '\\det A', opts.detSpeech ?? 'the determinant of A', opts.group ?? 'Expand', true);
   return steps;
 }

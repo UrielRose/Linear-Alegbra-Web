@@ -33,12 +33,21 @@ export interface OptionSpec {
   name: string;
   label: string;
   type: 'select' | 'checkbox';
-  /** For selects. */
+  /** For selects (can be replaced at runtime with `page.setOptionChoices`). */
   choices?: { value: string; label: string }[];
-  /** Default value ('true'/'false' for checkboxes). */
-  default: string;
+  /**
+   * Default value ('true'/'false' for checkboxes), or a function of the current input sizes.
+   * A computed default is re-evaluated whenever an input changes size (typing a size, Random,
+   * loading a preset or a URL) for as long as the option is "automatic": it stops following
+   * the inputs once the user, a preset or the URL sets it explicitly, and becomes automatic
+   * again when a preset that does not mention it is loaded.
+   */
+  default: string | ((sizes: InputSizes) => string);
   hint?: string;
 }
+
+/** Current size of every matrix input, by input key. */
+export type InputSizes = Record<string, { rows: number; cols: number }>;
 
 export interface TabsSpec {
   /** Option name the tabs control (shares the options map), e.g. "method". */
@@ -68,6 +77,13 @@ export interface FeaturePageConfig {
   customRenderers?: Record<string, CustomRenderer>;
   /** Hook for feature-specific wiring (extra buttons, size-limit changes, CTAs). */
   setup?: (page: FeaturePage) => void;
+  /**
+   * Called after an option (or tab) value actually changes, whatever the source (user,
+   * preset, URL, computed default). Use it for dependent UI such as size limits
+   * (`page.inputs.A.setLimits`) or dynamic choices (`page.setOptionChoices`).
+   * Calling `page.setOption` from here is allowed; unchanged values do not re-trigger it.
+   */
+  onOptionChange?: (name: string, value: string, page: FeaturePage) => void;
 }
 
 export interface FeaturePage {
@@ -76,7 +92,12 @@ export interface FeaturePage {
   inputs: Record<string, MatrixInput>;
   /** Current option values (including tabs). */
   options: Record<string, string>;
+  /** Set an option explicitly (it stops following a computed default). */
   setOption(name: string, value: string): void;
+  /** Replace a select option's choices; keeps the value if still valid, else picks the first. */
+  setOptionChoices(name: string, choices: { value: string; label: string }[]): void;
+  /** Current input sizes. */
+  sizes(): InputSizes;
   /** Validate, compute and show steps. Returns false when inputs are invalid. */
   visualize(opts?: { focus?: boolean; step?: number }): boolean;
   loadPreset(id: string): void;
@@ -98,7 +119,12 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
 
   // ---- page head + tabs -------------------------------------------------------
   const options: Record<string, string> = {};
-  for (const o of config.options ?? []) options[o.name] = o.default;
+  // Static defaults now; computed defaults are applied once the inputs exist.
+  const autoOptions = new Set<string>();
+  for (const o of config.options ?? []) {
+    if (typeof o.default === 'function') autoOptions.add(o.name);
+    else options[o.name] = o.default;
+  }
   if (config.tabs) options[config.tabs.name] = config.tabs.default;
 
   const head = h('div', { class: 'page-head' }, h('h1', {}, feature.title), h('p', { class: 'page-head__intro' }, config.intro));
@@ -138,10 +164,29 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
     if (viewer.length > 0) stageWrap.classList.add('is-stale');
   };
   for (const spec of config.inputs) {
-    const mi = new MatrixInput({ ...spec.options, name: spec.options.name ?? spec.key, onChange: markStale });
+    const mi = new MatrixInput({
+      ...spec.options,
+      name: spec.options.name ?? spec.key,
+      onChange: markStale,
+      onResize: (r, c) => {
+        spec.options.onResize?.(r, c);
+        applyComputedDefaults();
+      },
+    });
     inputs[spec.key] = mi;
     panel.append(mi.el);
   }
+
+  const sizes = (): InputSizes => Object.fromEntries(Object.entries(inputs).map(([k, mi]) => [k, { rows: mi.rows, cols: mi.cols }]));
+  let applyOption: (name: string, value: string) => void = (name, value) => {
+    options[name] = value;
+  };
+  function applyComputedDefaults(): void {
+    for (const o of config.options ?? []) {
+      if (typeof o.default === 'function' && autoOptions.has(o.name)) applyOption(o.name, o.default(sizes()));
+    }
+  }
+  applyComputedDefaults();
 
   // Presets
   const presetSelect = h('select', { class: 'preset-menu__select', id: uid('preset') }) as HTMLSelectElement;
@@ -160,7 +205,7 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
       const id = uid('opt');
       if (o.type === 'checkbox') {
         const cb = h('input', { type: 'checkbox', id }) as HTMLInputElement;
-        cb.checked = o.default === 'true';
+        cb.checked = options[o.name] === 'true';
         cb.addEventListener('change', () => {
           page.setOption(o.name, String(cb.checked));
           markStale();
@@ -170,7 +215,7 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
       } else {
         const sel = h('select', { id }) as HTMLSelectElement;
         for (const c of o.choices ?? []) sel.append(h('option', { value: c.value }, c.label));
-        sel.value = o.default;
+        sel.value = options[o.name] ?? '';
         sel.addEventListener('change', () => {
           page.setOption(o.name, sel.value);
           markStale();
@@ -226,12 +271,19 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
     extrasEl,
     onComputed: [],
     setOption(name, value) {
-      options[name] = value;
-      const ctl = optionControls[name];
-      if (ctl instanceof HTMLInputElement) ctl.checked = value === 'true';
-      else if (ctl) ctl.value = value;
-      syncTabs();
+      autoOptions.delete(name);
+      applyOption(name, value);
     },
+    setOptionChoices(name, choices) {
+      const sel = optionControls[name];
+      if (!(sel instanceof HTMLSelectElement)) return;
+      sel.replaceChildren(...choices.map((c) => h('option', { value: c.value }, c.label)));
+      const cur = options[name];
+      const next = choices.some((c) => c.value === cur) ? cur! : (choices[0]?.value ?? '');
+      sel.value = next;
+      if (next !== cur) applyOption(name, next);
+    },
+    sizes,
     showInputError(message) {
       inputError.replaceChildren(...(message ? [calloutElement('error', message)] : []));
     },
@@ -274,15 +326,29 @@ export function mountFeaturePage(config: FeaturePageConfig, root: HTMLElement = 
     loadPreset(id) {
       const p = config.presets.find((x) => x.id === id);
       if (!p) return;
+      // Options the preset does not mention go back to following their computed default.
+      for (const o of config.options ?? []) if (typeof o.default === 'function' && !(o.name in (p.options ?? {}))) autoOptions.add(o.name);
       for (const [name, value] of Object.entries(p.options ?? {})) page.setOption(name, value);
       for (const [key, vals] of Object.entries(p.values)) inputs[key]?.setValues(vals);
+      applyComputedDefaults();
       presetSelect.value = id;
       page.visualize({ focus: false });
     },
   };
 
+  applyOption = (name, value) => {
+    const changed = options[name] !== value;
+    options[name] = value;
+    const ctl = optionControls[name];
+    if (ctl instanceof HTMLInputElement) ctl.checked = value === 'true';
+    else if (ctl) ctl.value = value;
+    syncTabs();
+    if (changed) config.onOptionChange?.(name, value, page);
+  };
   syncTabs();
   config.setup?.(page);
+  // Let dependent UI (size limits, choices) reflect the initial option values.
+  for (const [name, value] of Object.entries(options)) config.onOptionChange?.(name, value, page);
   visualizeBtn.addEventListener('click', () => page.visualize());
 
   // ---- initial state: URL → else first preset ------------------------------------
