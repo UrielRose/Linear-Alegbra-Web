@@ -1,0 +1,230 @@
+/* Jordan / diagonalization feature styles (DESIGN §3.4). Tokens only. */
+
+/* Eigenvalue identity colours in KaTeX (\htmlClass{tex-eig-k}{…}), paired with subscripts. */
+.tex-eig-1 {
+  color: var(--vec-1);
+}
+.tex-eig-2 {
+  color: var(--vec-2);
+}
+.tex-eig-3 {
+  color: var(--vec-3);
+}
+.tex-eig-4 {
+  color: var(--vec-4);
+}
+
+/* Outline of one Jordan block inside the J (or D) matrix grid; same geometry as .band. */
+.jordan-block {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid var(--role-result-line);
+  border-radius: var(--radius-md);
+  top: calc(4px - 3px + var(--block-start) * (var(--cell-h) + 2px));
+  left: calc(10px - 3px + var(--block-start) * (var(--cell-w) + 2px));
+  width: calc(var(--block-size) * (var(--cell-w) + 2px) - 2px + 6px);
+  height: calc(var(--block-size) * (var(--cell-h) + 2px) - 2px + 6px);
+}
+
+/* Block-size (Young) diagram. */
+.block-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+.block-diagram__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.block-diagram__cell {
+  width: var(--cell-size-compact);
+  height: var(--cell-size-compact);
+  border: 2px solid var(--role-result-line);
+  background: var(--role-result-fill);
+  border-radius: var(--radius-sm);
+}
+.block-diagram--c1 .block-diagram__cell {
+  border-color: var(--vec-1);
+}
+.block-diagram--c2 .block-diagram__cell {
+  border-color: var(--vec-2);
+}
+.block-diagram--c3 .block-diagram__cell {
+  border-color: var(--vec-3);
+}
+.block-diagram--c4 .block-diagram__cell {
+  border-color: var(--vec-4);
+}
+.block-diagram__label {
+  margin-left: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chain diagram: v₁ ← (A − λI) ← v₂ … */
+.jordan-chain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2);
+}
+.jordan-chain__vec {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.jordan-chain--c1 .jordan-chain__vec:not(.jordan-chain__vec--pending) {
+  border-color: var(--vec-1);
+}
+.jordan-chain--c2 .jordan-chain__vec:not(.jordan-chain__vec--pending) {
+  border-color: var(--vec-2);
+}
+.jordan-chain--c3 .jordan-chain__vec:not(.jordan-chain__vec--pending) {
+  border-color: var(--vec-3);
+}
+.jordan-chain--c4 .jordan-chain__vec:not(.jordan-chain__vec--pending) {
+  border-color: var(--vec-4);
+}
+.jordan-chain__vec--pending {
+  border-style: dashed;
+  background: var(--color-sunken);
+}
+.jordan-chain__label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.jordan-chain__placeholder {
+  color: var(--text-faint);
+  font-size: var(--text-lg);
+}
+.jordan-chain__arrow {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Hand-off link to the characteristic polynomial page. */
+.jordan-charpoly-link {
+  display: inline-block;
+  margin-top: var(--space-2);
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+.jordan-charpoly-link:hover {
+  color: var(--color-accent-hover);
+}
+
+/* n = 2 eigen-plane picture. */
+.eigen-plane-wrap {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.eigen-plane {
+  width: min(15rem, 70vw);
+  height: auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+}
+.eigen-plane__grid line {
+  stroke: var(--color-grid);
+  stroke-width: 1;
+}
+.eigen-plane__axis {
+  stroke: var(--color-axis);
+  stroke-width: 1.5;
+}
+.eigen-plane__tick {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-sans);
+}
+.eigen-plane__line {
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.eigen-plane__vec {
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.eigen-plane__vec--ref {
+  stroke: var(--text-faint);
+  stroke-dasharray: 2 3;
+}
+.eigen-plane__tip.eigen-plane__vec--ref {
+  fill: var(--text-faint);
+}
+line.eigen-plane--c1 {
+  stroke: var(--vec-1);
+}
+line.eigen-plane--c2 {
+  stroke: var(--vec-2);
+}
+line.eigen-plane--c3 {
+  stroke: var(--vec-3);
+}
+line.eigen-plane--c4 {
+  stroke: var(--vec-4);
+}
+circle.eigen-plane--c1 {
+  fill: var(--vec-1);
+}
+circle.eigen-plane--c2 {
+  fill: var(--vec-2);
+}
+circle.eigen-plane--c3 {
+  fill: var(--vec-3);
+}
+circle.eigen-plane--c4 {
+  fill: var(--vec-4);
+}
+.eigen-plane__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.eigen-plane__key::before {
+  content: '';
+  display: inline-block;
+  width: 1.25rem;
+  margin-right: var(--space-1);
+  vertical-align: middle;
+  border-top: 3px solid var(--text-faint);
+}
+.eigen-plane__key--ref::before {
+  border-top-style: dotted;
+}
+.eigen-plane__key--c1::before {
+  border-top-color: var(--vec-1);
+}
+.eigen-plane__key--c2::before {
+  border-top-color: var(--vec-2);
+}
+.eigen-plane__key--c3::before {
+  border-top-color: var(--vec-3);
+}
+.eigen-plane__key--c4::before {
+  border-top-color: var(--vec-4);
+}
+
+.jordan-scope-note:empty {
+  display: none;
+}
