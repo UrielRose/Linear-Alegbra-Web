@@ -251,7 +251,8 @@ mountFeaturePage({
   tabs: { name: 'method', label: 'Method', default: 'row', items: [...] },   // optional
   compute: ({ matrices, options }) => <id>Steps(matrices.A!, ...),         // PURE
   customRenderers: renderers,                // { 'expansion-tree': fn, 'vec-diagram': fn, ... }
-  setup: (page) => { /* extra buttons (Try B·A), CTAs via page.onComputed, size limits via inputs.A.setLimits */ },
+  setup: (page) => { /* extra buttons (Try B·A), CTAs via page.onComputed */ },
+  onOptionChange: (name, value, page) => { /* dependent UI: inputs.A.setLimits, page.setOptionChoices (§11) */ },
 });
 ```
 
@@ -558,8 +559,85 @@ advanced and matches the nav. Every order works, because the packages do not tou
 | D-7 | Multiply granularity | per entry / per row | per entry + "Show each product" detail | **Both:** `granularity` select and `showProducts` checkbox. |
 | D-8 | Determinant default tab | row reduction default | tab order Cofactor \| Row | Row reduction is listed first and is the default. |
 | D-9 | Speed options | 0.5×/1×/2× | 0.5×/1×/1.5×/2× | DESIGN (it is a superset). |
-| D-10 | Accessibility target | WCAG 2.1 AA | WCAG 2.2 AA | Target 2.2 AA. Automated axe runs the wcag2a/2aa/21a/21aa rule sets. |
+| D-10 | Accessibility target | WCAG 2.1 AA | WCAG 2.2 AA | Target 2.2 AA. Automated axe runs the wcag2a/2aa/21a/21aa/**22aa** rule sets. |
 | D-11 | CP → Jordan CTA | shown when n ≤ 4 | shown when the roots are rational | **PRD.** The Jordan page explains when the eigenvalues are not rational. |
 | D-12 | Inter font family name | n/a | `"Inter"` | Prepended `"Inter Variable"` (the name the bundled variable font registers). This is the only token change. |
 | D-13 | Dark tokens without JS | n/a | the media-query block is left empty with a "same as below" note | The full dark block is duplicated inside `@media (prefers-color-scheme: dark)`. An inline `<head>` script also sets `data-theme` before first paint (no flash). |
 | D-14 | Controls overflow on xs | First/Last + speed + motion go into a "⋯" menu below 480 px | n/a | v1 wraps the extra controls onto a second row of the docked bar instead. It is simpler and fully keyboard and touch accessible. |
+
+---
+
+## 11. Foundation changelog
+
+### v1.1: follow-ups from the developer reports
+
+All changes are backward compatible. Feature branches based on `0842e5d` rebase cleanly
+unless they edited shared files.
+
+**Feature page shell (`ui/feature-page.ts`)**
+- **Computed option defaults.** `OptionSpec.default` can be a function of the input sizes,
+  `(sizes: InputSizes) => string`.
+  - While the option is *automatic*, the shell re-evaluates it whenever any input changes size.
+    That covers the steppers, Random, paste, presets and URL loading.
+  - The option stops being automatic once it is set explicitly: by the user's control,
+    `page.setOption`, a preset that names it, or the URL.
+  - Loading a preset that does not name the option makes it automatic again.
+  - Example (multiplication): "Show each product" uses
+    `default: (s) => String(s.A.rows <= 3 && s.A.cols <= 3 && s.B.rows <= 3 && s.B.cols <= 3)`.
+- **`config.onOptionChange(name, value, page)`.** Called after an option or tab value actually
+  changes, from any source. It is also called once at mount with every initial value.
+  - Use it for dependent UI. For example, the determinant cofactor tab can call
+    `page.inputs.A.setLimits({ maxRows: 4, limitNote: '…' })`.
+  - Do not wrap `page.setOption` for this.
+  - Re-setting an unchanged value does not trigger it again.
+- **`page.setOptionChoices(name, choices)`.** Replaces a select's choices at runtime, for
+  example expansion lines R1…Rn, C1…Cn when the size changes. It keeps the current value if
+  it is still valid; otherwise it picks the first choice.
+- **`page.sizes()`.** Returns the current input sizes.
+
+**Matrix Input (`ui/matrix-input.ts`)**
+- `setValues` now fires `onResize` when the size changes. Presets and the URL go through it.
+- New option `limitNote`. While the input is at its maximum size, the note is shown as text
+  under the steppers and as the tooltip on the + button. Example: "Jordan form supports up to
+  4×4." `setLimits` also accepts `limitNote`.
+
+**Steps**
+- `cofactorExpansionSteps` has two new options:
+  - `lineChoice: 'auto' | 'user'`, default `'auto'`. With `'user'`, the narration says "the one
+    you chose" instead of "has the most zeros".
+  - `lineReason`, which replaces that sentence with your own text.
+  - Both affect only the root line; minors are always chosen automatically.
+- `MatrixView.regions` (and the `matrixView` option `regions`) draws outlined rectangles, with
+  inclusive `rows`/`cols`, a `tone` and an optional `label`. Use them for Jordan blocks, minors
+  and the parts of augmented matrices.
+
+**Styles**
+- `.stage--falk` stacks as `A · B = C` vertically below 768 px. The grid areas are
+  `a`, `op`, `b`, `eq`, `c`.
+- A matrix with a column band gets extra space under its label, so the band no longer overlaps
+  the label.
+- New KaTeX tone classes: `\htmlClass{tex-error}{…}`, `tex-success` and `tex-warning`.
+
+**Core**
+- `factorRational` no longer gives up when the rational-root candidate list is too large or
+  an integer is too hard to factor. It falls back to `rationalRootsByIsolation`, which is exact:
+  1. isolate each real root with a Sturm sequence;
+  2. shrink its interval below 1/D²;
+  3. test the simplest fraction inside the interval.
+
+  In that case `Factorization.candidates` is `null`; the UI should say "too many candidates to
+  list". Trial division is now capped at 10⁵.
+- There is also a new helper, `simplestBetween(l, h)`.
+
+**Tooling**
+- `playwright.config.ts`:
+  - set the port with `PW_PORT` (default 4173), for example
+    `PW_PORT=4175 npm run test:e2e` in a worktree;
+  - an already-running server is reused **only** with `PW_REUSE_SERVER=1`, so parallel
+    worktrees never test each other's builds.
+- Vitest also collects `tests/**/*.test.ts`.
+- ESLint ignores `.claude/` and pins `tsconfigRootDir`, so nested git worktrees no longer
+  break `npm run lint` in the main checkout.
+- `.claude/worktrees/` is git-ignored.
+- The smoke test accepts `?query`/`#step` on feature URLs.
+- axe also runs `wcag22aa`.
