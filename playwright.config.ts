@@ -1,6 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+/**
+ * Port of the preview server. Override with PW_PORT when several worktrees run e2e at
+ * the same time (e.g. PW_PORT=4174 npm run test:e2e). An already-running server is only
+ * reused when PW_REUSE_SERVER=1, so a run never tests another worktree's build by accident.
+ */
+const PORT = Number(process.env['PW_PORT'] ?? 4173);
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -19,7 +24,7 @@ export default defineConfig({
   webServer: {
     command: `LA_DEMO=1 npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: process.env['PW_REUSE_SERVER'] === '1',
     timeout: 120_000,
   },
 });

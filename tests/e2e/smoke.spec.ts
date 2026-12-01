@@ -23,7 +23,8 @@ test.describe('landing page', () => {
     await expect(cards.nth(4)).toContainText('Orthonormal basis');
 
     await cards.nth(1).click();
-    await expect(page).toHaveURL(/determinant\.html$/);
+    // Feature pages append ?inputs and #step=N once live, so only anchor the page name.
+    await expect(page).toHaveURL(/determinant\.html(\?|#|$)/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Determinant');
     expect(errors).toEqual([]);
   });
