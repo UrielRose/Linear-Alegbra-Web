@@ -147,3 +147,14 @@ describe('rational roots by isolation (fallback for huge coefficients)', () => {
     expect(f.residual.equals(P(1, 0, 1))).toBe(true);
   });
 });
+
+describe('constant-first formatting', () => {
+  it('formats A − λI cells as "2 − λ"', () => {
+    const p = Polynomial.of([2, -1]);
+    expect(p.toDisplay('λ', { ascending: true })).toBe('2 − λ');
+    expect(p.toTex('\\lambda', { ascending: true })).toBe('2 - \\lambda');
+    expect(p.toSpeech('lambda', { ascending: true })).toBe('2 minus lambda');
+    expect(Polynomial.of([0, -1]).toDisplay('λ', { ascending: true })).toBe('−λ');
+    expect(P(1, -3, 2).toDisplay()).toBe('λ² − 3λ + 2');
+  });
+});

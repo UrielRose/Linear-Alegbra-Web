@@ -169,21 +169,21 @@ export class Polynomial {
 
   // ---- formatting ------------------------------------------------------
   /** LaTeX in descending powers, e.g. `-\lambda^{3} + 4\lambda^{2} - \lambda - 6`. */
-  toTex(variable = '\\lambda'): string {
-    return formatTerms(this, variable, (c) => c.toTex(), (k) => (k === 1 ? variable : `${variable}^{${k}}`), '-');
+  toTex(variable = '\\lambda', options: FormatOptions = {}): string {
+    return formatTerms(this, variable, (c) => c.toTex(), (k) => (k === 1 ? variable : `${variable}^{${k}}`), '-', options.ascending);
   }
   /** Plain display text with U+2212, e.g. "2 − λ", "λ² − 3λ + 2". */
-  toDisplay(variable = 'λ'): string {
-    return formatTerms(this, variable, (c) => c.toString(), (k) => (k === 1 ? variable : `${variable}${superscript(k)}`), '−');
+  toDisplay(variable = 'λ', options: FormatOptions = {}): string {
+    return formatTerms(this, variable, (c) => c.toString(), (k) => (k === 1 ? variable : `${variable}${superscript(k)}`), '−', options.ascending);
   }
   toString(variable = 'x'): string {
     return formatTerms(this, variable, (c) => c.toString(), (k) => (k === 1 ? variable : `${variable}^${k}`), '-');
   }
   /** Words for screen-reader narration: "minus lambda cubed plus 4 lambda squared minus 6". */
-  toSpeech(variable = 'lambda'): string {
+  toSpeech(variable = 'lambda', options: FormatOptions = {}): string {
     if (this.isZero()) return '0';
     const parts: string[] = [];
-    for (let k = this.degree(); k >= 0; k--) {
+    for (const k of degreeOrder(this.degree(), options.ascending)) {
       const c = this.coeff(k);
       if (c.isZero()) continue;
       const neg = c.isNegative();
@@ -196,6 +196,16 @@ export class Polynomial {
     }
     return parts.join(' ');
   }
+}
+
+/** Term order for formatting: descending powers (default) or constant first ("2 − λ"). */
+export interface FormatOptions {
+  ascending?: boolean;
+}
+
+function degreeOrder(deg: number, ascending = false): number[] {
+  const ks = Array.from({ length: deg + 1 }, (_, i) => deg - i);
+  return ascending ? ks.reverse() : ks;
 }
 
 export interface SyntheticDivision {
@@ -225,10 +235,11 @@ function formatTerms(
   coefStr: (c: Fraction) => string,
   power: (k: number) => string,
   minus: string,
+  ascending = false,
 ): string {
   if (p.isZero()) return '0';
   let out = '';
-  for (let k = p.degree(); k >= 0; k--) {
+  for (const k of degreeOrder(p.degree(), ascending)) {
     const c = p.coeff(k);
     if (c.isZero()) continue;
     const neg = c.isNegative();

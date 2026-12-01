@@ -27,18 +27,23 @@ export function isPerfectSquare(n: bigint): boolean {
 }
 
 /** Trial-division bound for square-factor extraction. Radicands met in practice are tiny. */
-const TRIAL_LIMIT = 1_000_000n;
+const TRIAL_LIMIT = 50_000n;
+/** How often (in trial divisors) to check whether the remaining cofactor is a perfect square. */
+const SQUARE_CHECK_EVERY = 1024;
 
 /**
- * Split n > 0 into outside² · inside with `inside` square-free (for any n whose
- * prime factors beyond TRIAL_LIMIT appear at most to the first power or as a perfect-square
- * cofactor — always the case for this app's input sizes).
+ * Split n > 0 into outside² · inside. `inside` is square-free whenever every repeated prime
+ * factor of n is ≤ TRIAL_LIMIT (5·10⁴) or the cofactor left after trial division is a perfect
+ * square — always the case for this app's input sizes. Otherwise the result is still exact,
+ * just not fully simplified. Cost is bounded (≤ 25k BigInt divisions) even for 70-digit n.
  */
 export function extractSquare(n: bigint): { outside: bigint; inside: bigint } {
   if (n <= 0n) throw new RangeError('extractSquare expects a positive integer');
   let outside = 1n;
   let inside = 1n;
   let m = n;
+  if (isPerfectSquare(m)) return { outside: isqrt(m), inside: 1n };
+  let tick = 0;
   for (let p = 2n; p * p <= m && p <= TRIAL_LIMIT; p += p === 2n ? 1n : 2n) {
     let e = 0;
     while (m % p === 0n) {
@@ -49,6 +54,8 @@ export function extractSquare(n: bigint): { outside: bigint; inside: bigint } {
       outside *= p ** BigInt(e >> 1);
       if (e & 1) inside *= p;
     }
+    // Early exit: once the rest is a perfect square there is nothing left to extract.
+    if (++tick % SQUARE_CHECK_EVERY === 0 && isPerfectSquare(m)) break;
   }
   if (m > 1n) {
     if (isPerfectSquare(m)) outside *= isqrt(m);

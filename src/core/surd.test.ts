@@ -82,3 +82,13 @@ describe('solveQuadratic', () => {
     expect(r.kind === 'real' && plusMinusTex(r.p, r.q, false)).toBe('\\frac{\\pm \\sqrt{2}}{2}');
   });
 });
+
+describe('extractSquare performance on huge radicands', () => {
+  it('stays fast for ~70-digit numbers (perfect square and not)', () => {
+    const big = 10n ** 35n + 12345n;
+    const t = performance.now();
+    expect(extractSquare(big * big * 2n)).toEqual({ outside: big, inside: 2n });
+    expect(extractSquare(36n * (10n ** 69n + 7n)).outside % 6n).toBe(0n);
+    expect(performance.now() - t).toBeLessThan(100);
+  });
+});
