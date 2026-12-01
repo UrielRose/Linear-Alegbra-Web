@@ -3,7 +3,8 @@
 | | |
 |---|---|
 | Owner | Product Manager |
-| Status | v1.0 (baseline for UI/UX, Tech Lead, QA) |
+| Status | v1.1: aligned with `docs/DECISIONS.md` (D-1…D-14, A-1…A-13) |
+| Changelog | v1.0 baseline. v1.1: PM rulings on the Tech Lead conflicts and QA ambiguities folded in (tie-break, step counts, sorting, GS zero vectors and rescaling, timing, WCAG 2.2, URL state, speeds, entry limit, perf measurement). |
 | Source brief | `Instructions.md` |
 | Platform | Static front-end only (no backend, no accounts, works offline after load) |
 
@@ -31,8 +32,8 @@ Assumed knowledge: what a matrix and a vector are. Every term beyond that (pivot
 2. **Correctness:** 100% of the QA reference cases (Section 7) produce the mathematically correct final result **and** correct intermediate steps.
 3. **Exactness:** no floating-point values appear anywhere in the UI. All numbers are exact rationals, or exact surds where a square root is unavoidable (Gram–Schmidt norms, quadratic eigenvalues).
 4. **Understandability:** every step has a 1–3 sentence explanation and highlights the entries it uses. In usability checks, a student can explain each step of a 3×3 determinant after watching it once.
-5. **Performance:** for any supported input, results and all steps are ready in ≤ 300 ms on a mid-range laptop. Each transition animation lasts 300–800 ms.
-6. **Quality:** WCAG 2.1 AA, usable on a 360 px wide phone, and no console errors.
+5. **Performance:** for any supported input, results and all steps are ready in ≤ 300 ms on a mid-range laptop. Each single transition lasts 300–800 ms (design target 400–600 ms); a compound transition lasts at most 900 ms. Measured as a Node unit benchmark, best of 3 runs (A-12).
+6. **Quality:** WCAG 2.2 AA, usable on a 360 px wide phone, and no console errors.
 
 ## 4. Global decisions (apply to all features)
 
@@ -41,7 +42,7 @@ Assumed knowledge: what a matrix and a vector are. Every term beyond that (pivot
 | Number system | **Exact rational arithmetic** (big-integer numerator/denominator, always reduced, denominator > 0). |
 | Accepted entry syntax | Integers (`-3`), fractions (`5/7`, `-2/4`→`-1/2`), finite decimals (`0.25`→`1/4`). Empty cells are invalid. No variables, no complex numbers, no expressions (`sqrt(2)`, `1+2`). |
 | Size limits | Determinant, matrix multiplication, characteristic polynomial, Gram–Schmidt: up to **5×5** (5 vectors in ℚ⁵). Jordan/diagonalization: up to **4×4**. Minimum is 1×1 everywhere. |
-| Entry magnitude | Each numerator and denominator has at most 6 digits on input. Intermediate values are unbounded (big integers). |
+| Entry magnitude | After reduction, each numerator and denominator has at most 6 digits (so `2/4` is fine and `0.0000001` = 1/10⁷ is rejected). Intermediate values are unbounded (big integers). |
 | Irrational numbers | Shown only in exact symbolic form: `√a`, `p/q·√r` with the square factors pulled out of `r`, and `a ± b√d` for quadratic roots. Never as decimals. |
 | Invalid input | Each bad cell is highlighted inline with a short message (for example "Enter an integer, fraction like 3/4, or decimal"). The Compute button is disabled until every cell is valid. |
 | Determinism | The same input always produces the same steps, in the same order, with the same pivots. This lets QA use snapshot tests. |
@@ -67,7 +68,7 @@ Each feature produces an ordered **step list**. Every step contains:
 **Inputs:** a square n×n matrix, 1 ≤ n ≤ 5. Method:
 - **Row reduction** (default),
 - **Cofactor expansion** (n ≤ 4 only; for 5×5 the step count gets too large),
-- **2×2 formula**, used automatically when n = 2,
+- **2×2 formula**, used automatically when n = 2 by both methods (no elimination or expansion steps are shown for 2×2),
 - **Sarrus rule**, optional for n = 3.
 
 **Steps: Row reduction (Gaussian elimination to upper-triangular form)**
@@ -83,7 +84,7 @@ Each feature produces an ordered **step list**. Every step contains:
 Row scaling is **not** used, so the bookkeeping stays simple: only swaps change the determinant.
 
 **Steps: Cofactor (Laplace) expansion**
-1. Show A. Choose the expansion row or column automatically: the one with the **most zeros** (ties go to the lowest index, rows before columns). The user may override this choice.
+1. Show A. Choose the expansion row or column automatically: the one with the **most zeros** (ties: any row beats any column; among rows, or among columns, the lowest index wins). The user may override this choice.
 2. Show the expansion formula Σ (−1)^{i+j} a_ij M_ij, with the checkerboard sign pattern overlaid on A.
 3. For each term:
    - highlight a_ij,
@@ -114,7 +115,7 @@ Row scaling is **not** used, so the bookkeeping stays simple: only swaps change 
 - [ ] DET-AC-06: Cofactor terms with a_ij = 0 are shown as skipped. Sign pattern (−1)^{i+j} is correct for every term.
 - [ ] DET-AC-07: Cofactor expansion is unavailable for 5×5, and the UI explains why.
 - [ ] DET-AC-08: Both methods give the same determinant for the same input.
-- [ ] DET-AC-09: Every step has an explanation, highlighted entries, and an animated transition from the previous step.
+- [ ] DET-AC-09: Every step has an explanation and highlighted entries. Every step that changes the matrix has an animated transition from the previous step (automated in e2e). Overall animation quality is checked manually.
 - [ ] DET-AC-10: A 2×2 input shows the ad − bc formula with a, b, c, d highlighted.
 
 ---
@@ -140,6 +141,8 @@ Row scaling is **not** used, so the bookkeeping stays simple: only swaps change 
 
 Granularity toggle: **per entry** (default) or **per row of C**. The per-row mode produces m steps, each showing all of row i's dot products at once.
 
+"Show each product" checkbox (`showProducts`, on by default for results up to 3×3): adds detail sub-steps for the individual products inside an entry step. These sub-steps do not count as entry steps.
+
 **Visual aid:**
 - Layout: A on the left, B on top, C at their intersection (the standard "falk scheme" layout), so row i of A and column j of B visibly meet at c_ij.
 - The active row and column are colour-highlighted, with matched pairs a_ik ↔ b_kj connected by colour or index.
@@ -154,7 +157,7 @@ Granularity toggle: **per entry** (default) or **per row of C**. The per-row mod
 - [ ] MUL-AC-01: For all reference pairs, C equals the expected exact product.
 - [ ] MUL-AC-02: When n = q, the dimension-check step shows the correct result size m×p.
 - [ ] MUL-AC-03: When n ≠ q, no product is computed, the error message names both mismatched numbers, and "Try B·A" appears only when p = m.
-- [ ] MUL-AC-04: Per-entry mode produces exactly m·p entry steps (plus the dimension and final steps), in row-major order.
+- [ ] MUL-AC-04: Per-entry mode produces exactly m·p entry steps, in row-major order, counted by step group/ID. With `showProducts` off, the total is m·p + 2 (dimension and final steps).
 - [ ] MUL-AC-05: Each entry step shows all n products written out before the sum, and highlights exactly row i of A and column j of B.
 - [ ] MUL-AC-06: Per-row mode produces exactly m row steps.
 - [ ] MUL-AC-07: 1×n·n×1 and n×1·1×p cases compute correctly.
@@ -231,14 +234,14 @@ Granularity toggle: **per entry** (default) or **per row of C**. The per-row mod
 2. For each eigenvalue λ (in ascending order):
    a. Show A − λI.
    b. Row-reduce it to RREF. Each row operation is a sub-step, using the same row-operation animation as F1 (scaling is allowed here).
-   c. Identify the free variables and write out the **eigenspace basis** (null space vectors with integer entries where possible, scaled to clear denominators).
+   c. Identify the free variables and write out the **eigenspace basis** (null space vectors with a 1 in their free variable, then scaled to primitive integer entries with a positive scale factor, so that free variable's entry stays positive).
    d. State the geometric multiplicity g(λ) = n − rank(A − λI) and compare it with a(λ).
 3. **Diagonalizability verdict:**
    - If g(λ) = a(λ) for every λ: "A is diagonalizable." Go to step 4.
    - Otherwise, name the eigenvalue(s) where g < a, explain that there are not enough eigenvectors, and go to step 5.
 4. **Diagonalizable path:** build P (eigenvector columns, grouped by eigenvalue in ascending order) and D = diag(λ's in matching order). Animate each eigenvector flying into its column of P and each λ into D. Go to step 6.
 5. **Jordan path** (for each defective λ):
-   a. Compute the ranks r_k = rank((A − λI)^k) for k = 1, 2, … until they stabilise. Show the matrices and the rank table.
+   a. Compute the ranks r_k = rank((A − λI)^k) for k = 1, 2, … until they stabilise. The table lists r₁…r_m, where m is the first k with r_k = n − a(λ). The repeated stable value is not shown again. Show the matrices and the rank table.
    b. Derive the number of blocks of size ≥ k: r_{k−1} − r_k (with r₀ = n). Show the block-size diagram (a Young-diagram style picture of the blocks).
    c. Build the Jordan chains:
       - for each block of size s, choose a vector v_s in ker((A − λI)^s) but not in ker((A − λI)^{s−1}), independent of the vectors already chosen,
@@ -260,7 +263,7 @@ Granularity toggle: **per entry** (default) or **per row of C**. The per-row mod
   - if all eigenvalues are distinct (p squarefree), state "A is diagonalizable over ℂ (distinct eigenvalues)" without computing P,
   - offer the preset examples as alternatives.
 - **n > 4:** the size control does not allow it. Tooltip: "Jordan form supports up to 4×4."
-- Already diagonal: one-step verdict. P = I.
+- Already diagonal: short verdict. Ascending order still applies: P = I only if the diagonal is already ascending. Otherwise P is the permutation matrix that sorts it (for example diag(3, −1) gives D = diag(−1, 3) and P = [[0,1],[1,0]]).
 - Scalar matrix λI: diagonalizable, every vector is an eigenvector.
 - Nilpotent matrix (for example a single Jordan block with eigenvalue 0): the Jordan path works.
 - Singular A: works normally, with 0 as an eigenvalue.
@@ -273,7 +276,7 @@ Granularity toggle: **per entry** (default) or **per row of C**. The per-row mod
 - [ ] JF-AC-04: Eigenvalue order is ascending, Jordan blocks are ordered by size descending within an eigenvalue, and 1s are on the superdiagonal.
 - [ ] JF-AC-05: The geometric multiplicity shown equals n − rank(A − λI) for each λ.
 - [ ] JF-AC-06: The rank sequence r_k and the derived block counts are displayed and correct for each defective λ.
-- [ ] JF-AC-07: Matrices with irrational or complex eigenvalues show the "rational eigenvalues only" message, the exact eigenvalues (quadratic case), and the ℂ-diagonalizable note when the eigenvalues are distinct. No error is thrown.
+- [ ] JF-AC-07: Matrices with irrational or complex eigenvalues show the "rational eigenvalues only" message, the exact eigenvalues for degree-2 irreducible factors only, and the ℂ-diagonalizable note exactly when p is squarefree (gcd(p, p′) = 1). Irreducible factors of degree ≥ 3 (and squares of quadratics, for example (λ² − 2)²) show the factor without roots. No error is thrown.
 - [ ] JF-AC-08: Matrix size cannot exceed 4×4 in this feature.
 - [ ] JF-AC-09: Eigenvectors are shown scaled to integer entries where possible.
 - [ ] JF-AC-10: The verification step shows AP and PJ side by side, with matching entries ticked.
@@ -294,13 +297,13 @@ Granularity toggle: **per entry** (default) or **per row of C**. The per-row mod
 
 **Steps** (classical Gram–Schmidt, using unnormalized u's to keep fractions clean)
 1. Show the input vectors and state the goal: an orthonormal basis of span{v₁…v_k}.
-2. u₁ = v₁. If v₁ = 0, mark it "zero vector, skipped" and use the next non-zero vector as the first.
+2. u₁ = v₁. Any zero input vector v_j (first or later) is marked "zero vector, skipped" with no projection steps, and added to the discarded list. The first non-zero vector becomes u₁.
 3. For each next vector v_j:
    a. For each previously kept u_i, show a **projection** step: proj_{u_i}(v_j) = (v_j·u_i / u_i·u_i) u_i. Show both dot products and the reduced coefficient.
    b. **Subtraction** step: u_j = v_j − Σ proj.
    c. If u_j = 0: "v_j lies in the span of the previous vectors (linearly dependent), so it adds nothing to the basis and is skipped." Mark it visibly as discarded.
-4. **Orthogonal basis summary:** the kept u's. Optionally, rescale each u to integer entries (this preserves direction). The step states that scaling does not affect the final basis.
-5. **Normalize:** for each u, compute ‖u‖² (rational), then ‖u‖ in simplified surd form, then e = u / ‖u‖, displayed as a scalar times a vector (for example (1/√6)·(1, 2, −1)) with the denominator rationalised where it helps readability (√6/6).
+4. **Orthogonal basis summary:** the kept u's, then each one is rescaled to a primitive integer vector by a positive factor (always shown). The step states that scaling does not affect the final basis. All projections in step 3 use the un-rescaled u's. Rescaling happens only after every u is computed.
+5. **Normalize:** for each rescaled integer u, compute ‖u‖² (rational), then ‖u‖ in simplified surd form, then e = u / ‖u‖, displayed as a scalar times a vector (for example (1/√6)·(1, 2, −1)) with the denominator rationalised where it helps readability (√6/6).
 6. **Verification:** show the Gram matrix QᵀQ = I (entries computed exactly, with the off-diagonal zeros ticked). State dim span = number of vectors kept = rank.
 7. **Result card:** orthonormal basis {e₁…e_r}, r = dimension of the span, plus the list of discarded input vectors.
 
@@ -324,9 +327,9 @@ Granularity toggle: **per entry** (default) or **per row of C**. The per-row mod
 - [ ] GS-AC-01: For all reference inputs, the output vectors are pairwise orthogonal, have unit norm (verified exactly), and span the same space as the input.
 - [ ] GS-AC-02: The output e_i match the expected exact surd forms for the reference cases (classical Gram–Schmidt, input order preserved).
 - [ ] GS-AC-03: Each projection step shows both dot products and the reduced coefficient.
-- [ ] GS-AC-04: A dependent vector produces u = 0, is labelled "linearly dependent, skipped", and the output count equals rank.
+- [ ] GS-AC-04: A non-zero dependent vector produces u = 0 and is labelled "linearly dependent, skipped". A zero input is labelled "zero vector, skipped" with no projection steps. Both kinds appear in the discarded list, and the output count equals rank.
 - [ ] GS-AC-05: The all-zero input gives the empty-basis message with no error.
-- [ ] GS-AC-06: Norms are shown as simplified surds (for example √8 → 2√2). No decimals appear anywhere.
+- [ ] GS-AC-06: Norms are shown as simplified surds (for example √8 → 2√2), computed from the rescaled integer u. No decimals appear anywhere.
 - [ ] GS-AC-07: The verification step shows QᵀQ = I.
 - [ ] GS-AC-08: For n ∈ {2, 3}, the geometric canvas renders and animates projection, subtraction and normalization. For n ≥ 4 the component view is used.
 - [ ] GS-AC-09: The rows/columns input toggle produces the same result for the same vectors.
@@ -337,17 +340,17 @@ Granularity toggle: **per entry** (default) or **per row of C**. The per-row mod
 
 | ID | Requirement |
 |---|---|
-| UX-01 **Navigation** | Controls: Prev, Next, Play/Pause (auto-advance, speed 0.5×/1×/2×), Restart, and a step list (side panel or drawer) for jumping to any step. Each step shows "Step i of N". |
+| UX-01 **Navigation** | Controls: Prev, Next, Play/Pause (auto-advance, speed 0.5×/1×/1.5×/2×), Restart, and a step list (side panel or drawer) for jumping to any step. Each step shows "Step i of N". |
 | UX-02 **Keyboard** | ←/→ move between steps, Space plays/pauses, Home/End jump to the first/last step. These shortcuts are disabled while the focus is in an input cell. |
 | UX-03 **Matrix input** | An editable grid with +/− row and column controls, constrained to the feature's size limits. Tab/arrow keys move between cells. Paste of whitespace- or comma-separated text is supported. Buttons: "Random (small integers)", "Clear", "Identity". |
 | UX-04 **Presets** | At least 3 presets per feature, covering a typical case and the feature's key edge cases (for example singular, non-diagonalizable, irrational eigenvalues, dependent vectors, dimension mismatch). |
 | UX-05 **Explanations** | Each step has a title and a 1–3 sentence plain-language explanation. A term is defined on first use (tooltip or inline). |
 | UX-06 **Math rendering** | All math is typeset with KaTeX at LaTeX quality: fractions stacked, matrices bracketed, surds proper. |
-| UX-07 **Animation** | Transitions between consecutive matrix states take 300–800 ms. Under `prefers-reduced-motion`, animations are replaced with an instant change plus highlight. Going back with Prev shows the previous state immediately or reverses the animation. |
+| UX-07 **Animation** | Transitions between consecutive matrix states take 300–800 ms. The design target is 400–600 ms, and a compound transition lasts at most 900 ms. Steps that change only text need no animation. Under `prefers-reduced-motion`, animations are replaced with an instant change plus highlight. Going back with Prev shows the previous state immediately or reverses the animation. |
 | UX-08 **Highlighting** | The entries used by a step and the entries it changes are colour-highlighted **and** marked by a non-colour cue (outline or weight), so they are not distinguishable by colour alone. |
 | UX-09 **Responsive** | Works at widths from 360 px to 1920 px. On mobile, the steps panel becomes a drawer, and wide content (for example a 5×5 matrix next to another) stacks vertically or scrolls inside its own container. The page itself never scrolls horizontally. |
-| UX-10 **Accessibility** | WCAG 2.1 AA: contrast, full keyboard operation, visible focus, labelled inputs, an ARIA live region announcing each step's explanation, and KaTeX output accessible to screen readers (MathML). |
-| UX-11 **Shareable state** | The current feature, input and step are encoded in the URL (hash), so a link restores the same view. No backend is needed. |
+| UX-10 **Accessibility** | WCAG 2.2 AA: contrast, full keyboard operation, visible focus, labelled inputs, an ARIA live region announcing each step's explanation, and KaTeX output accessible to screen readers (MathML). |
+| UX-11 **Shareable state** | The current feature, input and step are encoded in the URL: inputs and options in the query string, and the step in `#step=N`. A link restores the same view. No backend is needed. |
 | UX-12 **Errors** | Validation and math errors (dimension mismatch, unsupported case) appear inline in plain language, with a suggested next action. The app never shows a blank page or an uncaught error. |
 | UX-13 **Navigation between features** | A home page lists the 5 features with a one-line description and thumbnail. A persistent nav switches between features. |
 | UX-14 **Theme** | Light and dark themes, following the system setting by default. |
@@ -361,10 +364,10 @@ Granularity toggle: **per entry** (default) or **per row of C**. The per-row mod
 - [ ] UX-AC-05: Every step of every preset has a non-empty title, explanation and rendered math.
 - [ ] UX-AC-06: With `prefers-reduced-motion: reduce`, no transition animation runs.
 - [ ] UX-AC-07: At 360 px width, every feature with a 5×5 (or 4×4 for Jordan) input is usable without page-level horizontal scroll.
-- [ ] UX-AC-08: An automated accessibility scan (axe) reports zero serious or critical violations on every feature page.
+- [ ] UX-AC-08: An automated accessibility scan (axe; tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa) reports zero serious or critical violations on every feature page.
 - [ ] UX-AC-09: Reloading a copied URL restores the same feature, input and step.
 - [ ] UX-AC-10: No floating-point decimals are rendered in any step of any preset or reference case.
-- [ ] UX-AC-11: Computation for the largest supported input completes in ≤ 300 ms (measured in a test harness).
+- [ ] UX-AC-11: Computation for the largest supported input completes in < 300 ms in a Node unit benchmark (best of 3 runs).
 - [ ] UX-AC-12: The built site runs with no backend, and no runtime network requests are made after the initial load.
 
 ## 7. QA reference cases (minimum set)
