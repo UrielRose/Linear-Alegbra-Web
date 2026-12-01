@@ -641,3 +641,48 @@ unless they edited shared files.
 - `.claude/worktrees/` is git-ignored.
 - The smoke test accepts `?query`/`#step` on feature URLs.
 - axe also runs `wcag22aa`.
+
+### v1.2: second round of developer and QA reports
+
+**Step Viewer and feature page shell**
+- **Scrollable regions are keyboard-accessible.** This fixes the axe rule
+  scrollable-region-focusable, which was rated serious at 360 px.
+  - `.stage`, `.explain-panel__math` and `.explain-panel__sofar` are now `role="region"` with
+    an `aria-label`.
+  - Whenever one of them overflows, it gets `tabindex="0"` and the `.is-scrollable` class. The
+    check reruns after every render and on window resize.
+  - While such a region has focus, plain ←/→/Home/End scroll it natively. Shift+←/→ still
+    moves between groups.
+  - Feature stop-gaps for this problem (charpoly TODO) can be removed.
+- **Visualize is disabled while any cell is invalid** (PRD UX-AC-03).
+  - It uses `aria-disabled="true"`, so the button stays focusable.
+  - Activating it anyway moves focus to the first invalid cell and announces the count
+    (DESIGN §5.4).
+  - In Playwright, an `aria-disabled` button counts as not enabled. Tests that click it with
+    invalid input must use `click({ force: true })`.
+
+**Matrix Input**
+- `setLabels({ rows?, cols? })` renames the size steppers at runtime, including their aria
+  labels. Example: Gram–Schmidt's rows/columns toggle.
+- `isValid()` checks every cell without changing the UI.
+
+**Steps**
+- `cofactorExpansionSteps`:
+  - the "Add the terms" step now highlights the expansion line, using the `result` role and a
+    band (DET-D-01 / DET-AC-09);
+  - new option `cell: { display(x), speech?(x) }` sets custom cell text. Example, constant-first
+    entries for A − λI:
+    `cell: { display: (p) => p.toDisplay('λ', { ascending: true }), speech: (p) => p.toSpeech('lambda', { ascending: true }) }`.
+
+**Core**
+- `Polynomial.toDisplay`, `toTex` and `toSpeech` accept `{ ascending: true }` for constant-first
+  output ("2 − λ").
+- `extractSquare`:
+  - checks for a perfect square up front, re-checks every 1024 trial divisors, and trial-divides
+    only up to 5·10⁴. A 70-digit radicand now takes a few milliseconds instead of 170–600 ms;
+  - results are always exact. They are fully simplified unless a repeated prime factor is
+    larger than 5·10⁴, which this app's inputs never produce.
+
+**Tokens**
+- `--vec-5` (light #9D174D, dark #F48FB1) and `--poly-5` (same values), plus `.tex-poly-5`.
+  These are Tech Lead additions for 5 vectors and λ⁵. UI/UX should confirm or adjust the hue.
