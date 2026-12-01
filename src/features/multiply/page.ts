@@ -3,6 +3,7 @@ import '../../styles/main.css';
 import './multiply.css';
 import { mountFeaturePage, type FeaturePage } from '../../ui/feature-page';
 import { h } from '../../ui/dom';
+import { decodeMatrix, readQuery } from '../../ui/url-state';
 import { checkDimensions, defaultShowProducts, multiplySteps, type MulGranularity } from './algorithm';
 import { PRESETS } from './presets';
 
@@ -52,6 +53,12 @@ mountFeaturePage({
   },
   setup: (p) => {
     page = p;
+    // A link without `showProducts` gets the size-based default (the shell only applies
+    // options present in the query). Runs before the shell reads the URL (QA D-2).
+    const q = readQuery();
+    const qa = decodeMatrix(q.get('A'));
+    const qb = decodeMatrix(q.get('B'));
+    if (qa && qb && q.get('showProducts') === null) p.setOption('showProducts', String(defaultShowProducts(qa.length, qa[0]!.length, qb.length, qb[0]!.length)));
     const tryBA = h('button', { class: 'btn btn--secondary btn--block mul-try-ba', type: 'button', 'data-testid': 'try-ba' }, 'Try B·A instead');
     tryBA.addEventListener('click', () => {
       const a = p.inputs['A']!.getRaw();

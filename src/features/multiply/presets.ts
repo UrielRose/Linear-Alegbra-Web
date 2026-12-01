@@ -3,8 +3,9 @@
  * The first preset loads when the page opens.
  */
 import type { Preset } from '../../ui/feature-page';
+import { defaultShowProducts } from './algorithm';
 
-export const PRESETS: Preset[] = [
+const RAW_PRESETS: Preset[] = [
   {
     id: '2x2',
     label: '2×2 · 2×2',
@@ -51,3 +52,13 @@ export const PRESETS: Preset[] = [
     values: { A: [['1', '2'], ['3', '4'], ['5', '6']], B: [['1', '0'], ['0', '1'], ['1', '1']] },
   },
 ];
+
+/**
+ * Each preset re-applies the size-based "Show each product" default, so loading a small
+ * preset after the option was switched off by a 4×4/5×5 input turns it back on (QA D-1).
+ */
+export const PRESETS: Preset[] = RAW_PRESETS.map((p) => {
+  const a = p.values['A']!;
+  const b = p.values['B']!;
+  return { ...p, options: { ...p.options, showProducts: String(defaultShowProducts(a.length, a[0]!.length, b.length, b[0]!.length)) } };
+});
