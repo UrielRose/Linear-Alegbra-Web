@@ -121,3 +121,29 @@ describe('rational roots', () => {
     expect(factoredTex(f)).toBe('-3');
   });
 });
+
+describe('rational roots by isolation (fallback for huge coefficients)', () => {
+  it('simplestBetween', async () => {
+    const { simplestBetween } = await import('./polynomial');
+    expect(simplestBetween(frac('1/3'), frac('1/2')).toString()).toBe('1/2');
+    expect(simplestBetween(frac('3/10'), frac('4/10')).toString()).toBe('1/3');
+    expect(simplestBetween(frac('-5/2'), frac('-2.2')).toString()).toBe('-5/2');
+    expect(simplestBetween(frac('-2.4'), frac('-2.2')).toString()).toBe('-7/3');
+    expect(simplestBetween(frac(-1), frac(1)).toString()).toBe('0');
+  });
+  it('agrees with candidate enumeration', async () => {
+    const { rationalRootsByIsolation } = await import('./polynomial');
+    const p = P(6, -5, 1).mul(P(1, 0, 1)).mul(P(1, 3)).mul(P(1, 3)); // roots 1/3, 1/2, −3 (double), ±i
+    expect(rationalRootsByIsolation(p).map(String)).toEqual(['-3', '1/3', '1/2']);
+    expect(rationalRootsByIsolation(P(1, 0, -2))).toEqual([]);
+  });
+  it('finds roots whose constant term is too hard to enumerate', () => {
+    // (λ − 1000003/7)(λ + 999983)(λ² + 1): constant term has two large prime factors.
+    const p = Polynomial.of([frac('-1000003/7'), 1]).mul(P(1, 999983)).mul(P(1, 0, 1));
+    expect(rationalRootCandidates(p)).toBeNull();
+    const f = factorRational(p);
+    expect(f.candidates).toBeNull();
+    expect(f.roots.map((r) => r.value.toString())).toEqual(['-999983', '1000003/7']);
+    expect(f.residual.equals(P(1, 0, 1))).toBe(true);
+  });
+});

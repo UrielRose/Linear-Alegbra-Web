@@ -249,7 +249,7 @@ function formatTerms(
 
 /** Cap on the number of divisors enumerated for a single integer (safety valve). */
 const MAX_DIVISORS = 20_000;
-const DIVISOR_TRIAL_LIMIT = 10_000_000n;
+const DIVISOR_TRIAL_LIMIT = 100_000n;
 
 /** Positive divisors of |n| (n ≠ 0), ascending. Returns null if |n| is too hard to factor. */
 export function positiveDivisors(n: bigint): bigint[] | null {
@@ -364,7 +364,9 @@ export function factorRational(poly: Polynomial): Factorization {
   let candidates: Fraction[] | null = [];
   if (current.degree() > 0) {
     candidates = rationalRootCandidates(current);
-    for (const c of candidates ?? []) {
+    // Too many candidates (or an integer too hard to factor): find the rational roots
+    // exactly by Sturm isolation instead, so they are never misreported as non-rational.
+    for (const c of candidates ?? rationalRootsByIsolation(current)) {
       while (current.degree() > 0 && current.eval(c).isZero()) record(c);
     }
   }
@@ -392,4 +394,85 @@ export function factoredTex(f: Factorization, variable = '\\lambda'): string {
   else if (!f.leading.isOne()) lead = f.leading.toTex();
   if (factors.length === 0) return f.leading.toTex();
   return lead + factors.join('');
+}
+
+// ---------------------------------------------------------------------------
+// Rational roots without enumerating candidates (fallback for huge coefficients)
+// ---------------------------------------------------------------------------
+
+/** Simplest fraction (smallest denominator) in the closed interval [l, h]. */
+export function simplestBetween(l: Fraction, h: Fraction): Fraction {
+  if (l.gt(h)) return simplestBetween(h, l);
+  if (l.sign() <= 0 && h.sign() >= 0) return Fraction.ZERO;
+  if (h.isNegative()) return simplestBetween(h.neg(), l.neg()).neg();
+  const fl = Fraction.of(l.num / l.den); // floor, l > 0
+  if (l.isInteger()) return l;
+  if (fl.add(1).compare(h) <= 0) return fl.add(1);
+  return fl.add(simplestBetween(h.sub(fl).inv(), l.sub(fl).inv()).inv());
+}
+
+function sturmSequence(p: Polynomial): Polynomial[] {
+  const seq = [p, p.derivative()];
+  while (!seq[seq.length - 1]!.isZero() && seq[seq.length - 1]!.degree() > 0) {
+    const r = seq[seq.length - 2]!.divmod(seq[seq.length - 1]!).remainder.neg();
+    if (r.isZero()) break;
+    seq.push(r);
+  }
+  return seq;
+}
+
+function signVariations(seq: Polynomial[], x: Fraction): number {
+  let count = 0;
+  let prev = 0;
+  for (const q of seq) {
+    const s = q.eval(x).sign();
+    if (s === 0) continue;
+    if (prev !== 0 && s !== prev) count++;
+    prev = s;
+  }
+  return count;
+}
+
+/**
+ * All rational roots of p (ascending, without multiplicity), found exactly:
+ * isolate each real root of the square-free part with a Sturm sequence, shrink its
+ * interval below 1/D² (D = leading coefficient of the primitive square-free part, which
+ * every rational root's denominator divides), then test the simplest fraction inside.
+ */
+export function rationalRootsByIsolation(p: Polynomial): Fraction[] {
+  if (p.degree() < 1) return [];
+  const g = Polynomial.gcd(p, p.derivative());
+  const sf = g.degree() > 0 ? p.divmod(g).quotient : p;
+  const { coeffs } = sf.toPrimitiveInteger();
+  const D = bigAbs(coeffs[coeffs.length - 1]!);
+  const maxWidth = Fraction.of(1n, 2n * D * D);
+  const lead = sf.leading().abs();
+  const bound = sf.coeffs.reduce((m, c) => (c.abs().div(lead).gt(m) ? c.abs().div(lead) : m), Fraction.ZERO).add(1);
+  const seq = sturmSequence(sf);
+  const count = (a: Fraction, b: Fraction): number => signVariations(seq, a) - signVariations(seq, b);
+  const roots: Fraction[] = [];
+  const stack: [Fraction, Fraction][] = [[bound.neg(), bound]];
+  while (stack.length > 0) {
+    let [a, b] = stack.pop()!;
+    const n = count(a, b);
+    if (n === 0) continue;
+    if (n > 1) {
+      const m = a.add(b).div(2);
+      stack.push([a, m], [m, b]);
+      continue;
+    }
+    // Exactly one root in (a, b]: shrink, then test the simplest fraction.
+    while (b.sub(a).gt(maxWidth)) {
+      if (sf.eval(b).isZero()) break;
+      const m = a.add(b).div(2);
+      if (count(a, m) === 1) b = m;
+      else a = m;
+    }
+    if (sf.eval(b).isZero()) roots.push(b);
+    else {
+      const c = simplestBetween(a, b);
+      if (c.gt(a) && sf.eval(c).isZero()) roots.push(c);
+    }
+  }
+  return roots.sort((x, y) => x.compare(y));
 }
