@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`charpoly algorithm > structure, ordering and shared contracts > snapshot of the 2×2 reference case 1`] = `
+[
+  "Setup | Start with A | \\begin{gathered} A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix} \\\\ p(\\lambda) = \\det(A - \\lambda I) \\end{gathered}",
+  "Setup | Subtract λ on the diagonal | A - \\lambda I = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix} - \\begin{bmatrix} \\lambda & 0 \\\\ 0 & \\lambda \\end{bmatrix}",
+  "Setup | Form A − λI | A - \\lambda I = \\begin{bmatrix} -\\lambda + 2 & 1 \\\\ 1 & -\\lambda + 2 \\end{bmatrix}",
+  "Setup | Take the determinant | p(\\lambda) = \\det(A - \\lambda I) = \\begin{vmatrix} -\\lambda + 2 & 1 \\\\ 1 & -\\lambda + 2 \\end{vmatrix}",
+  "Expand | 2×2 determinant: ad − bc | \\det(A - \\lambda I) = \\left(-\\lambda + 2\\right)\\cdot \\left(-\\lambda + 2\\right) - 1\\cdot 1 = \\lambda^{2} - 4\\lambda + 3",
+  "Multiply out | Multiply out term 1 of 2 | \\left(-\\lambda + 2\\right)\\cdot \\left(-\\lambda + 2\\right) = \\htmlClass{tex-poly-2}{\\lambda^{2}} - \\htmlClass{tex-poly-1}{4\\lambda} + \\htmlClass{tex-poly-0}{4}",
+  "Multiply out | Multiply out term 2 of 2 | -1\\cdot 1 = -\\htmlClass{tex-poly-0}{1}",
+  "Collect | Collect like terms | p(\\lambda) = \\htmlClass{tex-poly-2}{\\lambda^{2}} - \\htmlClass{tex-poly-1}{4\\lambda} + \\htmlClass{tex-poly-0}{(4 - 1)} = \\htmlClass{tex-poly-2}{\\lambda^{2}} - \\htmlClass{tex-poly-1}{4\\lambda} + \\htmlClass{tex-poly-0}{3}",
+  "Check | Sanity checks: trace and determinant | \\begin{gathered} \\lambda^{2}: 1 = (-1)^{2}\\ \\checkmark \\\\ \\lambda^{1}: -4 = (-1)^{1}\\operatorname{tr}A\\ \\checkmark \\\\ \\lambda^{0}: 3 = p(0) = \\det A\\ \\checkmark \\end{gathered}",
+  "Factor | Look for rational roots | \\begin{gathered} \\det(\\lambda I - A) = p(\\lambda) = \\lambda^{2} - 4\\lambda + 3 \\\\ \\text{candidates: } \\pm 1,\\ \\pm 3 \\end{gathered}",
+  "Factor | Root λ = 1: divide it out | \\lambda^{2} - 4\\lambda + 3 = (\\lambda - 1)\\left(\\lambda - 3\\right)",
+  "Factor | Root λ = 3: divide it out | \\lambda - 3 = (\\lambda - 3)\\cdot 1",
+  "Result | Characteristic polynomial and eigenvalues | \\begin{gathered} p(\\lambda) = \\det(A - \\lambda I) = \\lambda^{2} - 4\\lambda + 3 = (\\lambda - 1)(\\lambda - 3) \\\\ \\det(\\lambda I - A) = (-1)^{2}\\,p(\\lambda) = \\lambda^{2} - 4\\lambda + 3 \\end{gathered}",
+]
+`;
